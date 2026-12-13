@@ -13,6 +13,7 @@ import numpy as np
 from . import encoder, value
 from .clauses import split_units
 from .meaning import KINDS, WINDOW, Unit, clean, duplicate_of, features
+from .review import Correction, ReviewUnavailable, apply_corrections
 from .scoring import _grade
 
 VERSION = 1
@@ -120,6 +121,15 @@ class SemanticSession:
         self.history = deque(maxlen=WINDOW)
         self.rows = []
         self.next_id = 0
+
+    def report_rows(self, turns: list[dict], corrections: list[Correction] | None = None):
+        """Append new predictions and optionally review an isolated copy for this report."""
+        if corrections is not None and (self.version is None or self.version < 2):
+            raise ReviewUnavailable("人工纠正需要启用第 2 版或更新的语义模型")
+        if self.weights is None:
+            return None
+        self.append(turns[len(self.rows) :])
+        return apply_corrections(self.rows, corrections) if corrections else self.rows
 
     def append(self, turns: list[dict]):
         if self.weights is None:

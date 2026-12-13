@@ -60,6 +60,78 @@ def check_semantics(page):
                 assert weight == "0.0" and f"↩ #{item['duplicate_of'] + 1}" in text
 
 
+def check_review(page):
+    if not page.locator("#insightMetrics .roleRow").count():
+        assert page.is_hidden("#reviewTools")
+        return
+
+    def unit(index):
+        return page.locator(f"#turns [data-unit='{index}']")
+
+    def submit():
+        page.click("#submit")
+        page.wait_for_selector("dialog", state="hidden")
+
+    initial = page.inner_text("#total")
+    page.set_viewport_size({"width": 320, "height": 700})
+    unit(0).locator(".category").click()
+    assert page.is_disabled('[data-review="repeat"]')
+    page.select_option("#reviewRole", "other")
+    assert page.locator("dialog").evaluate("el => el.scrollWidth <= el.clientWidth")
+    submit()
+    assert page.inner_text("#total") != initial
+    assert unit(0).locator(".valueWeight").inner_text() == "0.0"
+    unit(0).locator(".reviewed").click()
+    page.click('[data-review="auto"]')
+    submit()
+    assert page.inner_text("#total") == initial
+    assert page.is_hidden("#resetReviews")
+
+    unit(1).locator(".category").click()
+    page.click('[data-review="repeat"]')
+    assert not page.locator('#original option[value="1"]').count()
+    page.select_option("#original", "0")
+    submit()
+    assert unit(1).locator(".duplicate").count() == 1
+    unit(0).locator(".category").click()
+    assert page.locator("#reviewRole option[value=other]:disabled").count() == 1
+    page.select_option("#reviewRole", "action")
+    submit()
+    assert unit(1).get_attribute("data-role") == "action"
+
+    page.select_option("#filter", "1")
+    page.click("#exportLabels")
+    assert not page.is_checked("#confirmReview")
+    page.click("#submit")
+    assert page.is_visible("dialog")
+    page.check("#confirmReview")
+    with page.expect_download() as dl:
+        submit()
+    data = json.loads(dl.value.path().read_text(encoding="utf-8"))
+    assert set(data) == {"group", "items"} and data["group"].startswith("session-")
+    rows = data["items"]
+    assert len(rows) > page.locator("#turns .unit").count()
+    assert all(set(u) == {"text", "role", "kind", "duplicate_of"} for u in rows)
+    assert rows[0]["role"] == rows[1]["role"] == "action" and rows[1]["duplicate_of"] == 0
+    page.select_option("#filter", "")
+    assert len(rows) == page.locator("#turns .unit").count()
+
+    unit(1).locator(".category").click()
+    page.click('[data-review="new"]')
+    page.select_option("#reviewRole", "evidence")
+    page.route("**/api/review", lambda route: route.fulfill(status=503), times=1)
+    page.click("#submit")
+    page.wait_for_selector("#error")
+    assert unit(1).locator(".reviewed.duplicate").count() == 1
+    submit()
+    assert not unit(1).locator(".reference").count()
+    page.click("#resetReviews")
+    submit()
+    assert page.inner_text("#total") == initial
+    assert not page.locator("button.reviewed").count()
+    page.set_viewport_size({"width": 1380, "height": 850})
+
+
 def check_ui(page):
     page.wait_for_selector(".turn")
     page.wait_for_selector("#status.ready")
@@ -67,6 +139,7 @@ def check_ui(page):
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth") <= width
     check_semantics(page)
+    check_review(page)
     page.click("#tryText")
     page.click("#submit")
     page.wait_for_selector("#textResults .duplicate")
@@ -98,11 +171,23 @@ def check_ui(page):
     assert page.locator("#audio").evaluate("a => a.currentTime") >= 5
     page.select_option("#filter", "2")
     assert page.locator(".turn").count() == 4
+    reviewed = page.is_visible("#reviewTools")
+    if reviewed:
+        page.locator("#turns button.category").first.click()
+        page.click("#submit")
+        page.wait_for_selector("button.reviewed")
     page.locator(".edit").first.click()
     page.fill("#phrase", "嗯，嗯，嗯，嗯，那个，那个，那个。")
     page.select_option("#person", "1")
+    if reviewed:
+        assert page.is_visible("dialog .warning")
+        page.route("**/api/report", lambda route: route.fulfill(status=503), times=1)
+        page.click("#submit")
+        page.wait_for_selector("#error")
+        assert page.locator("button.reviewed").count() == 1
     page.click("#submit")
     page.wait_for_selector("dialog", state="hidden")
+    assert not page.locator("button.reviewed").count()
     assert page.locator(".turn").count() == 8
     assert page.locator(".segmentScore").nth(1).inner_text() == "0"
     page.click("#reset")
@@ -154,6 +239,7 @@ def check_recording(page):
     page.click("#submit")
     page.wait_for_function('document.querySelector("#badge").textContent==="录音中"')
     page.wait_for_selector(".turn")
+    assert page.is_hidden("#reviewTools") and not page.locator("button.category").count()
     page.click("#stop")
     page.wait_for_function('document.querySelector("#badge").textContent==="已完成"')
 
@@ -186,7 +272,7 @@ def main():
         check_recording(page)
         browser.close()
         assert not errors, errors
-        print("页面、选段、导出、定时与模拟麦克风测试均通过。")
+        print("页面、标签复核、选段、导出、定时与模拟麦克风测试均通过。")
 
 
 if __name__ == "__main__":

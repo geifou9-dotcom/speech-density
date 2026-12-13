@@ -52,3 +52,9 @@ reports/
 !corpus/votes/q3.tsv
 !corpus/votes/q4.tsv
 !corpus/utterances.tsv
+!examples/context.eval.jsonl
+!examples/context.seed.jsonl
+!corpus/votes/yi.tsv
+!corpus/votes/codex.tsv
+!corpus/adjudicated.jsonl
+!speech_density/context-v1.json

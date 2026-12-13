@@ -9,12 +9,16 @@ from urllib.parse import urlsplit
 
 import numpy as np
 from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, FiniteFloat
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 from starlette.concurrency import run_in_threadpool
 
 from . import encoder, models
 from .report import build_report
+from .review import Correction, ReviewError, ReviewUnavailable
 from .scoring import load_model
 from .semantic import SemanticSession
 
@@ -84,14 +88,51 @@ class Turn(BaseModel):
     text: str = Field(min_length=1, max_length=4000)
 
 
-@app.post("/api/report")
-def report(turns: list[Turn]):
+class ReviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    turns: list[Turn]
+    corrections: list[Correction]
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    if request.url.path != "/api/review":
+        return await request_validation_exception_handler(request, exc)
+    # Pydantic errors can include entire transcripts. Return fixed messages only.
+    detail = "请检查发言记录和纠正列表的格式"
+    first = exc.errors()[0]
+    location = first.get("loc", ())
+    if "corrections" in location:
+        detail = "每项纠正都须填写分句编号、原文、类别和复述来源"
+        if location[-1] in ("id", "duplicate_of"):
+            detail = "分句编号须为非负整数，复述来源须为更早的编号或 null"
+    return JSONResponse({"detail": detail}, status_code=422)
+
+
+def validate_turns(turns: list[Turn]) -> list[dict]:
     if len(turns) > 8000 or any(
         t.end <= t.start or not t.text.strip() or (i and t.start < turns[i - 1].start)
         for i, t in enumerate(turns)
     ):
         raise HTTPException(422, "请检查分段时间、顺序和转写文本")
-    return build_report([turn.model_dump() for turn in turns], model)
+    return [turn.model_dump() for turn in turns]
+
+
+@app.post("/api/report")
+def report(turns: list[Turn]):
+    return build_report(validate_turns(turns), model)
+
+
+@app.post("/api/review")
+def review(request: ReviewRequest):
+    turns = validate_turns(request.turns)
+    try:
+        return build_report(turns, model, corrections=request.corrections)
+    except ReviewUnavailable as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ReviewError as exc:
+        raise HTTPException(422, str(exc)) from exc
 
 
 def transcribe(session, turns, data, final, semantics):

@@ -1,4 +1,5 @@
 const paths = {
+  check: '<path d="m4 12 5 5L20 6" stroke-width="2.7"/>',
   reply: '<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 6 6v4"/>',
   help: '<circle cx="12" cy="12" r="9.5"/><path d="M9 9a3.1 3.1 0 1 1 4.5 2.8Q12 12.6 12 14m0 3h.01"/>',
   info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9h.01"/>',

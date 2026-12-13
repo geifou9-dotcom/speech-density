@@ -1,4 +1,5 @@
 import { metrics, origins, sentences, exportText } from "./semantic.js";
+import { openReview, trainingLine, units } from "./review.js";
 import { decode, analyze, wavURL } from "./transport.js";
 import { icon, paint, time, tint, peaks, draw } from "./visuals.js";
 
@@ -20,7 +21,10 @@ let report = empty,
 let group;
 function startGroup() {
   group =
-    "session-" + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(16)).join("-");
+    "session-" +
+    Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) => n.toString(16).padStart(8, "0")).join(
+      "",
+    );
 }
 let preferSemantic = true,
   semanticReady = false,
@@ -53,6 +57,10 @@ $("#dismiss").onclick = () => notify();
 
 async function json(url, options) {
   const response = await fetch(url, options);
+  if (!response.ok && url === "/api/review") {
+    const error = await response.json().catch(() => null);
+    if (typeof error?.detail === "string") throw new Error(error.detail);
+  }
   if (!response.ok) throw new Error(`服务请求失败（${response.status}），请检查内容或重试。`);
   return response.json();
 }
@@ -76,6 +84,9 @@ function refreshButtons() {
     $("#" + id).disabled = busy || !duration;
   }
   document.querySelectorAll(".turn button").forEach((b) => (b.disabled = busy));
+  document
+    .querySelectorAll("#reviewTools button, .turn button.category, .turn button.edit")
+    .forEach((b) => (b.disabled = busy || !!scheduled));
 }
 
 function switchMode(value) {
@@ -149,6 +160,13 @@ function renderTurns() {
   const follow = busy && turns.scrollHeight - turns.clientHeight - turns.scrollTop < 60;
   const list = document.createDocumentFragment();
   const sources = origins(report);
+  const reviewable = semanticMode && !busy && report.semantic_version >= 2 && sources.size > 0;
+  $("#reviewTools").hidden = !reviewable;
+  if (reviewable) {
+    const count = Array.from(sources.values()).filter((u) => u.reviewed).length;
+    $("#reviewCount").textContent = `已复核 ${count} / ${sources.size}`;
+    $("#resetReviews").hidden = !count;
+  }
   for (const [i, turn] of report.segments.entries()) {
     const t = current(turn);
     if (selection && selection !== t.speaker) continue;
@@ -183,6 +201,7 @@ function renderTurns() {
             });
             playFrom(ref.start);
           },
+          reviewable ? review : null,
         ),
       );
     } else {
@@ -312,6 +331,7 @@ $("#reset").onclick = () => example().catch((e) => notify(e.message));
 
 function modal(heading, body, action, handler) {
   $("#dialogTitle").textContent = heading;
+  $("#body").inert = false;
   $("#body").innerHTML = body;
   $("#error").hidden = true;
   $("#submit").textContent = action || "知道了";
@@ -320,15 +340,19 @@ function modal(heading, body, action, handler) {
   $("#submit").disabled = false;
   $("#form").onsubmit = async (e) => {
     e.preventDefault();
+    const currentBody = $("#body").firstElementChild;
+    const activeDialog = () => dialog.open && currentBody.isConnected;
     $("#submit").disabled = true;
+    $("#error").hidden = true;
     try {
       if (handler && (await handler()) === false) return;
-      dialog.close();
+      if (activeDialog()) dialog.close();
     } catch (error) {
+      if (!activeDialog()) return;
       $("#error").textContent = error.message;
       $("#error").hidden = false;
     } finally {
-      $("#submit").disabled = false;
+      if (activeDialog()) $("#submit").disabled = false;
     }
   };
   dialog.showModal();
@@ -355,7 +379,7 @@ async function ready() {
 }
 function modelInfo() {
   modal(
-    "模型与隐私 · v0.3",
+    "模型与隐私 · v0.4",
     `<p>${modelsReady ? "已校验语音模型，可使用导入音频与麦克风。" : "样例与文本校对可直接使用。请在服务所在电脑的项目环境中运行以下命令，下载约 216 MB 的语音和语义模型后刷新本页。"}</p>
     ${modelsReady ? "" : "<code>python -m speech_density.models</code>"}
     <p>${semanticReady ? "本机语义模型已就绪，分析时无需调用大模型。" : "未检测到中文语义编码器，当前使用表达密度。运行以下命令下载约 24 MB 后刷新。"}</p>
@@ -376,7 +400,8 @@ $("#help").onclick = $("#aboutTotal").onclick = () => {
     ${
       weighted
         ? `<p>语义密度的 65% 来自每分钟新增要点的权重之和，达到 15 即满分。其余 35% 来自新增要点占全部分句的比例，每个新要点只算一次。</p>
-        <p>每条事实计 1.0，决策或承诺计 1.2，有依据的判断计 1.1，具体建议计 0.8。提问、寒暄等其他内容和重复表述均计 0。各类数量不含重复。</p>`
+        <p>每条事实计 1.0，决策或承诺计 1.2，有依据的判断计 1.1，具体建议计 0.8。提问、寒暄等其他内容和重复表述均计 0。各类数量不含重复。</p>
+        <p>分析结束后，点击分句左侧的标签可更改类别或指定复述原句。带勾的标签已人工复核。改动仅保留在本次会话。</p>`
         : `<p>语义密度按每分钟新增要点（65%，每分钟 15 条封顶）和新增分句占比（35%）计分。事实指可核查的陈述，观点指具体建议或有依据的判断。两者首次出现各算一个要点。</p>`
     }
     <p>最近 128 个分句中已有的内容，跨说话人复述也只计首次。点击重复旁的时间可回听原句。模型可能误判数字、否定和转写错误。</p>
@@ -387,7 +412,66 @@ $("#help").onclick = $("#aboutTotal").onclick = () => {
     <p>分数无法判断事实真伪或观点价值。请结合语境使用。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/semantics.md" target="_blank" rel="noopener noreferrer">查看算法说明</a></p>`,
   );
 };
+// A late response must never replace a newer session or apply a cancelled edit.
+async function recalculate(url, payload) {
+  const snapshot = report;
+  const body = $("#body").firstElementChild;
+  const submit = $("#submit");
+  const action = submit.textContent;
+  $("#body").inert = true;
+  submit.textContent = "正在重算…";
+  let result;
+  try {
+    result = await json(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+  } finally {
+    if (body.isConnected) {
+      $("#body").inert = false;
+      submit.textContent = action;
+    }
+  }
+  if (!dialog.open || !body.isConnected || snapshot !== report || busy) return null;
+  if (
+    !result?.overall ||
+    !Array.isArray(result.speakers) ||
+    result.segments?.length !== snapshot.segments.length
+  )
+    throw new Error("报告不完整，未更改当前结果。");
+  return result;
+}
+async function saveReview(corrections) {
+  const result = await recalculate("/api/review", { turns: raw(), corrections });
+  if (!result) return false;
+  const accepted = units(result).filter((item) => item.reviewed);
+  if (
+    !(result.semantic_version >= 2) ||
+    accepted.length !== corrections.length ||
+    accepted.some((u, i) =>
+      ["id", "text", "role", "duplicate_of"].some((key) => u[key] !== corrections[i][key]),
+    )
+  )
+    throw new Error("未收到完整的复核结果，请检查服务版本。");
+  showReport(result);
+}
+function review(item, sources) {
+  if (busy || scheduled || report.semantic_version < 2) return;
+  audio.pause();
+  openReview(item, sources, modal, saveReview);
+}
+$("#resetReviews").onclick = () => {
+  const count = units(report).filter((u) => u.reviewed).length;
+  modal(
+    "恢复全场模型标注",
+    `<p>将撤销全场 ${count} 条人工语义标注并重新评分。已校对的转写文本和说话人会保留。</p>`,
+    "全部恢复",
+    () => saveReview([]),
+  );
+};
 function edit(index) {
+  const reviewed = units(report).filter((u) => u.reviewed).length;
   const turns = raw(),
     turn = turns[index];
   const next = Math.max(...report.speakers.map((s) => s.speaker)) + 1;
@@ -396,13 +480,17 @@ function edit(index) {
     `
     <label>说话人<select id="person"></select></label>
     <label>转写文本<textarea id="phrase" rows="4" maxlength="4000" required></textarea></label>
-    <p>保存后自动更新个人和综合评分。</p>`,
+    <p>保存后自动更新个人和综合评分。</p>
+    ${reviewed ? `<p class="warning">更改转写或说话人会重新分析全场，清空 ${reviewed} 条人工语义标注。需要保留时请先导出。</p>` : ""}`,
     "保存并重算",
     async () => {
       turn.speaker = Number($("#person").value);
       turn.text = $("#phrase").value.trim();
       if (!turn.text) throw new Error("请输入有效文本。");
-      const result = await calculate(turns);
+      if (turn.text === report.segments[index].text && turn.speaker === report.segments[index].speaker)
+        return;
+      const result = await recalculate("/api/report", turns);
+      if (!result) return false;
       $("#filter").value = "";
       $("#badge").textContent = demo ? "示例已校对" : "已校对";
       demo = false;
@@ -416,17 +504,33 @@ function edit(index) {
   $("#person").value = turn.speaker;
   $("#phrase").value = turn.text;
 }
-$("#export").onclick = () => {
+function exportReport(selected) {
+  const items = units(report);
+  const reviewable = report.semantic_version >= 2 && items.length > 0;
+  const reviewed = items.filter((u) => u.reviewed).length;
   modal(
     "导出报告",
     `
-    <label>文件格式<select id="format"><option value="txt">TXT · 分段转写与评分</option><option value="json">JSON · 完整指标和时间戳</option><option value="jsonl">JSONL · 表达密度人工评分模板（每人一条）</option></select></label>
-    <p>报告包含转写文本，不含原始音频。请妥善保管。语义自动标注请导出 JSON 并使用 annotate 命令。JSONL 模板用于手动填写表达密度分数。</p>`,
+    <label>文件格式<select id="format">
+      <option value="txt">TXT · 分段转写与评分</option>
+      <option value="json">JSON · 完整指标和时间戳</option>
+      ${reviewable ? '<option value="semantic">JSONL · 全场语义训练标注</option>' : ""}
+      <option value="jsonl">JSONL · 表达密度人工评分模板（每人一条）</option>
+    </select></label>
+    <div id="confirmLabels" hidden>
+      <p>将导出全场 ${items.length} 句，包含所有说话人。${reviewed} 句已逐句复核，${items.length - reviewed} 句沿用自动标注。请先核对内容并确认已获得用于训练的授权。</p>
+      <label><input id="confirmReview" type="checkbox" required disabled>我已核对全场所有分句的类别和复述关系，包括保留的自动标注。</label>
+    </div>
+    <p id="formatHelp"></p>
+    <p>文件含转写文本，不含原始音频。请妥善保管。</p>`,
     "下载报告",
     () => {
       const format = $("#format").value;
       let text;
-      if (format === "jsonl") {
+      if (format === "semantic") {
+        if (!reviewable || !$("#confirmReview").checked) throw new Error("请先完成全场复核。");
+        text = trainingLine(items, group);
+      } else if (format === "jsonl") {
         const rows = report.speakers
           .filter((s) => s.score != null)
           .map((s) =>
@@ -452,12 +556,33 @@ $("#export").onclick = () => {
       link.href = URL.createObjectURL(
         new Blob([text], { type: format === "json" ? "application/json" : "text/plain;charset=utf-8" }),
       );
-      link.download = `声析-${title.replace(/[\\/:*?"<>|]/g, "-")}.${format}`;
+      link.download =
+        format === "semantic"
+          ? `声析-语义标注-${group}.jsonl`
+          : `声析-${title.replace(/[\\/:*?"<>|]/g, "-")}.${format}`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 5000);
     },
   );
-};
+  const format = $("#format");
+  format.onchange = () => {
+    const training = format.value === "semantic";
+    $("#confirmLabels").hidden = $("#confirmReview").disabled = !training;
+    $("#confirmReview").checked = false;
+    $("#formatHelp").textContent = {
+      txt: "按发言顺序列出分段转写、标签和评分。",
+      json: "保留各项指标和分句详情，可用 annotate 命令自动标注。",
+      jsonl: "每位说话人一行，供手动填写表达密度分数。",
+      semantic: "每场会话一行，仅含随机组号、分句文本、分类和复述引用。",
+    }[format.value];
+    $("#submit").textContent = training ? "下载语义标注" : "下载报告";
+    $("#error").hidden = true;
+  };
+  format.value = selected;
+  format.onchange();
+}
+$("#export").onclick = () => exportReport("txt");
+$("#exportLabels").onclick = () => exportReport("semantic");
 
 const consent = `<p>${privacy} 开始后将替换当前结果，请先导出需要保留的报告。</p>
   <label><input type="checkbox" required>所有参与者已同意录音与分析</label>`;
@@ -715,7 +840,8 @@ example().catch((e) => notify(e.message));
 
 const trials = {
   paraphrase: "本周新增了三百名用户。换句话说，这周新用户有三百人。我建议先回访这些用户。嗯，挺好的。",
-  decision: "我建议周五发布新版。我们的建议是星期五上线新版本。我们决定周五发布新版。周五已经发布了新版。",
+  decision:
+    "我建议周五发布新版。我们的建议是星期五上线新版本。我们决定周五发布新版。周五已经发布了新版。",
   number: "咖啡用九十度的水。浸泡需要九十秒。泡一分半就够了。浸泡时间改成两分钟。",
   reasoning: "我们订单减少是因为价格太高。订单下降的原因是定价过高。订单减少是因为广告投放不足。",
 };
@@ -740,7 +866,11 @@ $("#tryText").onclick = () => {
       if (!text) throw new Error("请输入发言。");
       const end = $("#trialTime").valueAsNumber;
       const temp = await calculate([{ speaker: 1, start: 0, end, text }]);
-      if (!target.isConnected || text !== $("#trial").value.trim() || end !== $("#trialTime").valueAsNumber)
+      if (
+        !target.isConnected ||
+        text !== $("#trial").value.trim() ||
+        end !== $("#trialTime").valueAsNumber
+      )
         return false;
       const s = temp.overall.semantic;
       if (!s) throw new Error("请先下载语义模型。");

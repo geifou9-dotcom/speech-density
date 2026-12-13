@@ -1,4 +1,4 @@
-"""v0.3 local information type and paraphrase models. Pure NumPy, no teacher at runtime."""
+"""Local information type and paraphrase models. Pure NumPy, no teacher at runtime."""
 
 from __future__ import annotations
 
@@ -14,7 +14,8 @@ from . import encoder
 from .meaning import Unit, _numeric, features, incompatible
 
 VERSION = 2
-DEFAULT = Path(__file__).with_name("semantic-v2.json")
+PREVIOUS = Path(__file__).with_name("semantic-v2.json")
+DEFAULT = Path(__file__).with_name("context-v1.json")
 ROLES = ("evidence", "action", "insight", "proposal", "other")
 KINDS = dict(zip(ROLES, ("fact", "fact", "opinion", "opinion", "other")))
 VALUES = dict(zip(ROLES, (1.0, 1.2, 1.1, 0.8, 0.0)))

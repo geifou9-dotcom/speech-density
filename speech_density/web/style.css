@@ -1236,3 +1236,104 @@ dialog code {
     padding: 0 7px;
   }
 }
+
+/* Post-session semantic review */
+#reviewTools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  padding: 8px 24px;
+  color: #62708a;
+  background: #f8f9fe;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+}
+#reviewCount {
+  margin-right: auto;
+}
+#reviewTools button {
+  font-size: inherit;
+  padding: 4px 0;
+  gap: 4px;
+}
+#exportLabels {
+  color: var(--accent);
+}
+#exportLabels svg {
+  height: 14px;
+  width: 14px;
+}
+button.category {
+  gap: 2px;
+  padding: 2px 5px;
+  height: auto;
+  border: 1px solid transparent;
+  flex-shrink: 0;
+}
+button.category svg {
+  width: 12px;
+  height: 12px;
+}
+button.category:hover {
+  border-color: currentColor;
+}
+button.category.reviewed {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.reviewQuote {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--soft);
+  overflow-wrap: anywhere;
+  max-height: 145px;
+  overflow-y: auto;
+  line-height: 1.7;
+}
+.reviewQuote small {
+  display: block;
+  color: var(--sub);
+  margin-bottom: 5px;
+}
+.reviewChoice {
+  margin: 16px 0;
+}
+.reviewChoice button {
+  flex: 1;
+  height: 36px;
+}
+dialog .warning,
+#dependency {
+  color: #935016;
+  font-size: 13px;
+}
+#originalText {
+  font-size: 13px;
+}
+#reviewHint,
+#formatHelp {
+  font-size: 13px;
+}
+#confirmLabels label {
+  line-height: 1.8;
+}
+@media (max-width: 660px) {
+  #reviewTools {
+    padding: 7px 16px;
+    gap: 3px 8px;
+  }
+  #reviewTools:has(#resetReviews:not([hidden])) > span:first-child {
+    display: none;
+  }
+  .reviewChoice button {
+    padding: 0 5px;
+  }
+  button.category {
+    padding: 4px;
+  }
+}
+@media (max-width: 400px) {
+  dialog {
+    padding: 18px;
+  }
+}

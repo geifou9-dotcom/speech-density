@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>声析 v0.3 · 语音信息密度检测器</title>
+    <title>声析 v0.4 · 语音信息密度检测器</title>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -13,7 +13,7 @@
       <div class="wrap nav">
         <div class="brand">
           <img src="mark.svg" width="35" alt="" /><strong>声析</strong
-          ><span>语音信息密度检测器 <small>v0.3</small></span>
+          ><span>语音信息密度检测器 <small>v0.4</small></span>
         </div>
         <nav>
           <button id="status" class="bare"><i class="dot"></i><span>检查模型</span></button>
@@ -130,6 +130,12 @@
                 <option value="">全部说话人</option></select
               ><i data-i="down"></i>
             </div>
+          </div>
+          <div id="reviewTools" hidden>
+            <span>点标签校对</span>
+            <span id="reviewCount" role="status"></span>
+            <button class="bare" id="resetReviews" hidden>全部恢复</button>
+            <button class="bare" id="exportLabels"><i data-i="download"></i>导出标注</button>
           </div>
           <div id="turns"></div>
         </section>

@@ -6,13 +6,12 @@ import argparse
 import json
 import os
 import re
-from itertools import combinations
 from pathlib import Path
 
 import numpy as np
 
 from . import encoder
-from .meaning import clean
+from .meaning import WINDOW, clean
 from .train_semantic import read_groups
 from .value import KINDS, ROLES, VERSION, conflict, encode_claims, pair_features, role_features
 
@@ -87,13 +86,15 @@ def _ridge(x, y, scale):
     return np.linalg.solve(weighted @ x + reg, weighted @ np.asarray(y))
 
 
-def _logistic(x, y, scale):
+def _logistic(x, y, scale, *, overlap_penalty=1.0):
     x = np.asarray(x)
     y = np.asarray(y)
     if not (np.any(y > 0.5) and np.any(y < 0.5)):
         raise ValueError("训练需要正反例")
     scale = np.asarray(scale)
     reg = np.diag([1.0] * (x.shape[1] - 1) + [1e-5])
+    # Unusually high word overlap is common in the synthetic hard negatives.
+    reg[1, 1] = reg[2, 2] = overlap_penalty
     w = np.zeros(x.shape[1])
     for _ in range(32):
         p = 1 / (1 + np.exp(-np.clip(x @ w, -30, 30)))
@@ -158,21 +159,24 @@ def targets(row, *, intent_only=False):
     return labels, repeat
 
 
-def fit(rows, seed, *, intent_only=False):
+def fit(rows, seed, *, intent_only=False, labeler=None, positive_weight=1.0, overlap_penalty=1.0):
     classes = dict(zip(ROLES, np.eye(len(ROLES))))
     units, role_y, role_w, folds = [], [], [], []
     candidates = []
     for n, row in enumerate(rows):
         start = len(units)
-        intent = row["intent"]
-        soft, repeat = targets(row, intent_only=intent_only)
+        if labeler is None:
+            soft, repeat = targets(row, intent_only=intent_only)
+            factors = (0.075, 0.075, 0.05 if "other" not in row["intent"][:2] else 0.0)
+        else:
+            soft, repeat, factors = labeler(row)
         for i, unit in enumerate(encode_claims([clean(t) for t in row["text"]])):
             units.append(unit)
             folds.append(n % 5)
             role_y.append(soft[i])
-            role_w.append(0.075)
-        if "other" not in intent[:2]:
-            candidates.append((start, start + 1, repeat, 0.05))
+            role_w.append(factors[i])
+        if factors[2]:
+            candidates.append((start, start + 1, repeat, factors[2]))
 
     for n, group in enumerate(seed.values()):
         start = len(units)
@@ -181,13 +185,19 @@ def fit(rows, seed, *, intent_only=False):
             role_y.append(classes[role])
             role_w.append(1.0)
             folds.append(n % 5)
-        for j, i in combinations(range(len(group)), 2):
-            _, role, ref = group[i]
-            _, earlier, root = group[j]
-            if "other" in (role, earlier):
+        # A reviewed stream may contain thousands of segments. Mirror
+        # the runtime retrieval window instead of allocating quadratic pairs.
+        for j, (_, earlier, root) in enumerate(group):
+            if earlier == "other":
                 continue
-            same = ref is not None and ref == (j if root is None else root)
-            candidates.append((start + j, start + i, float(same), 1.0))
+            for i in range(j + 1, min(len(group), j + 1 + WINDOW)):
+                _, role, ref = group[i]
+                if role == "other":
+                    continue
+                same = ref is not None and ref == (j if root is None else root)
+                candidates.append(
+                    (start + j, start + i, float(same), positive_weight if same else 1.0)
+                )
 
     role_x = np.asarray([role_features(u) for u in units])
     held = _held_roles(role_x, role_y, role_w, folds)
@@ -199,7 +209,24 @@ def fit(rows, seed, *, intent_only=False):
             pair_x.append(pair_features(a, b, held[i], held[j], sim))
             pair_y.append(target)
             pair_w.append(weight)
-    return _ridge(role_x, role_y, role_w), _logistic(pair_x, pair_y, pair_w)
+    return _ridge(role_x, role_y, role_w), _logistic(
+        pair_x, pair_y, pair_w, overlap_penalty=overlap_penalty
+    )
+
+
+def save_weights(path, roles, pairs):
+    obj = {
+        "version": VERSION,
+        "encoder": encoder.MODEL_ID,
+        "roles": ROLES,
+        "role_weights": roles.round(9).tolist(),
+        "pair_weights": pairs.round(9).tolist(),
+    }
+    with open(
+        path, "x", encoding="utf8", opener=lambda p, flags: os.open(p, flags, 0o600)
+    ) as stream:
+        json.dump(obj, stream, allow_nan=False, separators=(",", ":"))
+        stream.write("\n")
 
 
 def main(argv=None):
@@ -232,18 +259,7 @@ def main(argv=None):
         if any(row["group"] in seed for row in rows):
             raise ValueError("训练会话编号重复")
         roles, pairs = fit(rows, seed, intent_only=args.intent_only)
-        obj = {
-            "version": VERSION,
-            "encoder": encoder.MODEL_ID,
-            "roles": ROLES,
-            "role_weights": roles.round(9).tolist(),
-            "pair_weights": pairs.round(9).tolist(),
-        }
-        with open(
-            args.output, "x", encoding="utf8", opener=lambda p, flags: os.open(p, flags, 0o600)
-        ) as stream:
-            json.dump(obj, stream, allow_nan=False, separators=(",", ":"))
-            stream.write("\n")
+        save_weights(args.output, roles, pairs)
         print(
             f"{len(rows)} 对交叉标注语料，另有 {len(seed)} 组共 {sum(map(len, seed.values()))} 句多轮对话"
         )

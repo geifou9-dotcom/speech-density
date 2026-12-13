@@ -1,6 +1,6 @@
 import { icon, time } from "./visuals.js";
 
-const roles = {
+export const roles = {
   evidence: ["事实", "可核查的陈述，未核验真假"],
   action: ["决策/承诺", "已确定的决定或明确的行动承诺"],
   insight: ["判断", "有依据的判断或因果解释"],
@@ -47,14 +47,14 @@ export function origins(report) {
   const map = new Map();
   for (const [index, t] of report.segments.entries()) {
     for (const item of t.semantic?.items || [])
-      map.set(item.id, { index, speaker: t.speaker, start: t.start, text: item.text });
+      map.set(item.id, { index, speaker: t.speaker, start: t.start, ...item });
   }
   return map;
 }
 
 const sourceLabel = (source) => `说话人 ${source.speaker} · ${time(source.start)}`;
 
-export function sentences(items, sources, seek, jump) {
+export function sentences(items, sources, seek, jump, review) {
   const nodes = document.createDocumentFragment();
   for (const item of items) {
     const previous = sources.get(item.duplicate_of);
@@ -62,11 +62,22 @@ export function sentences(items, sources, seek, jump) {
     line.className = "unit";
     line.dataset.unit = item.id;
     const [name, hint] = category(item);
-    const tag = document.createElement("span");
+    const tag = document.createElement(review ? "button" : "span");
     tag.className = "category " + (previous ? "duplicate" : item.kind);
     if (item.role) line.dataset.role = item.role;
     tag.textContent = previous ? "重复" : name;
     tag.title = previous ? `重复的${name}，不再计分` : hint;
+    if (review) {
+      tag.type = "button";
+      tag.title += "。点击校对语义标签";
+      const status = item.reviewed ? "已复核" : "自动标注";
+      tag.setAttribute("aria-label", `校对第 ${item.id + 1} 句，${tag.textContent}，${status}`);
+      const symbol = document.createElement("i");
+      symbol.innerHTML = icon(item.reviewed ? "check" : "down");
+      if (item.reviewed) tag.classList.add("reviewed");
+      tag.append(symbol);
+      tag.onclick = () => review(item, sources);
+    }
     const text = document.createElement(seek ? "button" : "span");
     text.className = "bare phrase";
     text.textContent = item.text;
@@ -150,7 +161,7 @@ export function exportText(report, title, duration, offset, mode) {
         ? `重复（${name}） ↩ #${u.duplicate_of + 1} · ${sourceLabel(original)}`
         : name;
       const weight = Number.isFinite(u.value_weight) ? " · 权重 " + u.value_weight.toFixed(1) : "";
-      lines.push(`#${u.id + 1} ${label}${weight} · ${u.text}`);
+      lines.push(`#${u.id + 1} ${label}${u.reviewed ? "（已复核）" : ""}${weight} · ${u.text}`);
     }
   }
   return lines.join("\n");

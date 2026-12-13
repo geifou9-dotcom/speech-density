@@ -1,4 +1,4 @@
-"""Score v0.2 and v0.3 on the same ordered, pre-segmented held-out conversations."""
+"""Compare the three published models on the same ordered, pre-segmented held-out conversations."""
 
 from __future__ import annotations
 
@@ -89,13 +89,17 @@ def main(argv=None):
     args = p.parse_args(argv)
     try:
         previous = semantic.load_weights(semantic.DEFAULT)
+        v03 = value.load_weights(value.PREVIOUS)
         current = value.load_weights(args.model)
         print(
             json.dumps(
                 {
                     str(path): {
                         "v0.2": evaluate(path, previous, legacy=True),
-                        "v0.3": evaluate(path, current),
+                        "v0.3": evaluate(path, v03),
+                        "v0.4" if args.model == value.DEFAULT else "custom": evaluate(
+                            path, current
+                        ),
                     }
                     for path in args.datasets
                 },

@@ -83,9 +83,14 @@ int main(int argc, char **argv) try {
     };
     vector<llama_token> choices;
     for (char c : string("ABCDEYN")) {
-        auto ids = encode(string(1, c));
-        if (ids.size() != 1) throw runtime_error("label not atomic");
-        choices.push_back(ids[0]);
+        // SentencePiece can prefix a standalone string with a space token.
+        // The prompt terminates at '='. Use the bare label, as in the examples.
+        llama_token id = 0;
+        for (; id < llama_vocab_n_tokens(vocab); ++id) {
+            if (string(1, c) == llama_vocab_get_text(vocab, id)) break;
+        }
+        if (id == llama_vocab_n_tokens(vocab)) throw runtime_error("label not atomic");
+        choices.push_back(id);
     }
     int prefix = 0;
     append(prompt,-1,prefix);
