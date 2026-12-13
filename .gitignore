@@ -32,6 +32,6 @@ dist/
 data/
 models/
 reports/
-!examples/ratings*.jsonl
+!examples/ratings.demo.jsonl
 !speech_density/web/demo.json
 !speech_density/web/demo.mp3

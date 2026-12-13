@@ -1,0 +1,41 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "speech-density"
+version = "0.1.0"
+description = "Local, speaker-aware speech information density analyzer"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = [
+    "fastapi>=0.115,<1",
+    "pydantic>=2.7,<3",
+    "uvicorn>=0.30,<1",
+    "websockets>=13,<18",
+    "numpy>=1.26,<3",
+    "sherpa-onnx==2.0.4",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1", "httpx2>=2,<3", "ruff>=0.11,<1"]
+
+[project.scripts]
+speech-density = "speech_density.__main__:main"
+
+[project.urls]
+Repository = "https://github.com/geifou9-dotcom/speech-density"
+
+[tool.setuptools]
+packages = ["speech_density"]
+
+[tool.setuptools.package-data]
+speech_density = ["web/*.js", "web/*.html", "web/*.css", "web/*.svg", "web/demo.json", "web/demo.mp3"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

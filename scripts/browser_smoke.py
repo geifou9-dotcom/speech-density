@@ -1,0 +1,132 @@
+"""Exercise the running localhost service using only the bundled synthetic audio."""
+
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+DEMO = Path(__file__).resolve().parents[1] / "speech_density" / "web" / "demo.mp3"
+CONSENT = "dialog input[required][type=checkbox]"
+
+
+def schedule_soon(page):
+    # Set the native date input at second precision so the test need not wait a full minute.
+    page.evaluate("""() => {
+       const d = new Date(Date.now()+3000);
+       const el = document.querySelector('#when');
+       el.step = '1';
+       el.value = new Date(d - d.getTimezoneOffset()*60000).toISOString().slice(0,19);
+    }""")
+
+
+def check_ui(page):
+    page.wait_for_selector(".turn")
+    page.wait_for_selector("#status.ready")
+    for width in [320, 390, 768, 1380]:
+        page.set_viewport_size({"width": width, "height": 850})
+        assert page.evaluate("document.documentElement.scrollWidth") <= width
+    page.click("#play")
+    page.wait_for_selector(".turn.active")
+    page.click("#forward")
+    page.click("#play")
+    assert page.locator("#audio").evaluate("a => a.currentTime") >= 5
+    page.select_option("#filter", "2")
+    assert page.locator(".turn").count() == 4
+    page.locator(".edit").first.click()
+    page.fill("#phrase", "嗯，嗯，嗯，嗯，那个，那个，那个。")
+    page.select_option("#person", "1")
+    page.click("#submit")
+    page.wait_for_selector("dialog", state="hidden")
+    assert page.locator(".turn").count() == 8
+    assert page.locator(".segmentScore").nth(1).inner_text() == "0"
+    page.click("#reset")
+    page.wait_for_selector("#reset", state="hidden")
+
+
+def check_file(page):
+    page.click("#import")
+    page.set_input_files("#file", DEMO)
+    page.wait_for_selector("#clip")
+    page.fill("#from", "0.2")
+    page.fill("#to", "33.8")
+    page.check(CONSENT)
+    page.click("#submit")
+    page.wait_for_function('document.querySelector("#badge").textContent==="已完成"', timeout=60000)
+    assert page.locator(".turn").count() == 8
+    assert page.locator(".speaker").count() == 2
+    for fmt in ["json", "jsonl"]:
+        page.click("#export")
+        page.select_option("#format", fmt)
+        with page.expect_download() as dl:
+            page.click("#submit")
+        contents = dl.value.path().read_text(encoding="utf-8")
+        if fmt == "json":
+            report = json.loads(contents)
+            assert report["offset"] == 0.2 and report["duration"] == 33.6
+        else:
+            labels = [json.loads(line) for line in contents.splitlines()]
+            assert len(labels) == 2 and all(row["score"] is None for row in labels)
+            assert labels[0]["group"] == labels[1]["group"]
+
+
+def check_recording(page):
+    page.click("#schedule")
+    page.check(CONSENT)
+    page.click("#submit")
+    page.click("#cancel")
+    page.click("#schedule")
+    page.fill("#minutes", "0.1")
+    schedule_soon(page)
+    page.check(CONSENT)
+    page.click("#submit")
+    page.wait_for_selector("#pending")
+    page.wait_for_function('document.querySelector("#badge").textContent==="录音中"')
+    page.wait_for_function('document.querySelector("#badge").textContent==="已完成"')
+    assert page.locator(".turn").count()
+    page.wait_for_function("document.querySelector('#audio').duration > 0")
+    assert 4 < page.locator("#audio").evaluate("a => a.duration") <= 6.001
+    page.click("#listen")
+    page.check(CONSENT)
+    page.click("#submit")
+    page.wait_for_function('document.querySelector("#badge").textContent==="录音中"')
+    page.wait_for_selector(".turn")
+    page.click("#stop")
+    page.wait_for_function('document.querySelector("#badge").textContent==="已完成"')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--chromium", help="本地 Chromium 可执行文件路径")
+    parser.add_argument("--port", type=int, default=3000)
+    args = parser.parse_args()
+    with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
+        wav = Path(tmp) / "fake.wav"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", str(DEMO), "-ar", "16000", "-ac", "1", str(wav)],
+            check=True,
+        )
+        browser = p.chromium.launch(
+            executable_path=args.chromium,
+            args=[
+                "--use-fake-device-for-media-stream",
+                f"--use-file-for-fake-audio-capture={wav}",
+                "--use-fake-ui-for-media-stream",
+            ],
+        )
+        page = browser.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(f"http://127.0.0.1:{args.port}")
+        check_ui(page)
+        check_file(page)
+        check_recording(page)
+        browser.close()
+        assert not errors, errors
+        print("页面、选段、导出、定时与模拟麦克风测试均通过。")
+
+
+if __name__ == "__main__":
+    main()
