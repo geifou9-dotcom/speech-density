@@ -19,7 +19,7 @@ python -m speech_density.analyze recording.wav --start 60 --model density-model.
 - 时间单位为秒，可带小数。`--end` 是原文件上的结束位置，省略时读取至文件末尾。超过文件长度时以实际读到的音频为准。压缩音频的定位精度取决于格式和索引。
 - 音频按两秒一块解码为 16 kHz 单声道，持续更新同一会话的说话人编号。编号只对本次分析有效。报告在结束后统一输出。
 - 默认输出 UTF-8 终端环境下可直接读取的 JSON。`-o` 或 `--output` 写入 UTF-8 文件，需要已有目录且不会覆盖同名文件。解码失败或所选时段没有音频样本会返回非零退出码。若有音频但没检测到有效发言，`segments` 为空。
-- `segments` 包含发言原文、说话人编号、起止时间和评分。时间相对所选片段起点，`offset + segments[i].start` 即原文件中的起始秒数。`speakers` 按编号汇总，`overall` 汇总整场发言，`method` 标明评分方法。详见[评分说明](scoring.md)。
+- `segments` 包含发言原文、说话人编号、起止时间和评分。时间相对所选片段起点，`offset + segments[i].start` 即原文件中的起始秒数。`speakers` 按编号汇总，`overall` 汇总整场发言，`method` 标明评分方法。安装中文语义编码器时，另有 `semantic` 对象，详见[语义密度](semantics.md)和[表达密度](scoring.md)。
 - 自动转写可能漏字或误识别数字，说话人也可能被错误拆分或合并。对重要内容请回听原音核实。
 
 ## 每天分析一次已有录音

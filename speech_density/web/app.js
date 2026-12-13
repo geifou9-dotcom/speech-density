@@ -1,3 +1,4 @@
+import { metrics, origins, sentences, exportText } from "./semantic.js";
 import { decode, analyze, wavURL } from "./transport.js";
 import { icon, paint, time, tint, peaks, draw } from "./visuals.js";
 
@@ -21,6 +22,9 @@ function startGroup() {
   group =
     "session-" + Array.from(crypto.getRandomValues(new Uint32Array(2)), (n) => n.toString(16)).join("-");
 }
+let preferSemantic = true,
+  semanticReady = false,
+  semanticMode = false;
 let busy = false,
   scheduled,
   controller,
@@ -63,6 +67,7 @@ function refreshButtons() {
   for (const id of ["listen", "schedule", "import", "reset"]) {
     $("#" + id).disabled = busy || !!scheduled;
   }
+  $("#tryText").disabled = busy || !!scheduled;
   $("#stop").hidden = !busy;
   $("#listen").hidden = busy;
   $("#reset").hidden = demo;
@@ -73,9 +78,26 @@ function refreshButtons() {
   document.querySelectorAll(".turn button").forEach((b) => (b.disabled = busy));
 }
 
+function switchMode(value) {
+  preferSemantic = value;
+  showReport(report);
+}
+$("#meaningMode").onclick = () =>
+  semanticReady || report.semantic_version ? switchMode(true) : modelInfo();
+$("#lexicalMode").onclick = () => switchMode(false);
+function current(s) {
+  return semanticMode && s.semantic ? { ...s, ...s.semantic } : s;
+}
 function showReport(result) {
   report = result;
-  const { overall: s, speakers, segments } = result;
+  semanticMode = preferSemantic && !!(result.semantic_version || (busy && semanticReady));
+  $("#meaningMode").setAttribute("aria-pressed", semanticMode);
+  $("#lexicalMode").setAttribute("aria-pressed", !semanticMode);
+  $("#aboutTotal").firstChild.textContent = semanticMode ? "语义信息密度" : "表达信息密度";
+  const s = current(result.overall),
+    speakers = result.speakers.map(current);
+  $("#insights").hidden = !(semanticMode && s.semantic);
+  if (s.semantic) $("#insightMetrics").innerHTML = metrics(s.semantic);
   $("#total").textContent = s.score ?? "—";
   $("#arc").setAttribute("stroke-dasharray", `${s.score ?? 0} 100`);
   $("#level").textContent =
@@ -99,9 +121,13 @@ function showReport(result) {
       </div>
       <div class="bar" title="信息密度得分"><span style="width:${p.score ?? 0}%"></span></div>
       <div class="rateRow">
-        <div><span title="每分钟汉字、英文单词或数字组数量">语速 / 分钟</span><strong>${Math.round(p.rate)}</strong></div>
+        ${
+          semanticMode
+            ? metrics(p.semantic)
+            : `<div><span title="每分钟汉字、英文单词或数字组数量">语速 / 分钟</span><strong>${Math.round(p.rate)}</strong></div>
         <div><span>填充词占比</span><strong>${percent(p.filler_ratio)}</strong></div>
-        <div><span>重复占比</span><strong>${percent(p.repeat_ratio)}</strong></div>
+        <div><span>重复占比</span><strong>${percent(p.repeat_ratio)}</strong></div>`
+        }
       </div>
     </article>`,
       )
@@ -124,7 +150,9 @@ function renderTurns() {
     selection = Number($("#filter").value);
   const follow = busy && turns.scrollHeight - turns.clientHeight - turns.scrollTop < 60;
   const list = document.createDocumentFragment();
-  for (const [i, t] of report.segments.entries()) {
+  const sources = origins(report);
+  for (const [i, turn] of report.segments.entries()) {
+    const t = current(turn);
     if (selection && selection !== t.speaker) continue;
     const item = document.createElement("article");
     item.className = "turn";
@@ -138,8 +166,31 @@ function renderTurns() {
         <button class="bare edit" aria-label="校对第 ${i + 1} 段" title="校对文本或说话人">${bareIcon("edit")}</button>
       </div>
       <button class="bare phrase" title="从此处播放"></button>`;
-    item.querySelector(".phrase").textContent = t.text;
-    item.querySelector(".phrase").onclick = () => playFrom(t.start);
+    const phrase = item.querySelector(".phrase");
+    if (semanticMode && t.semantic.items.length) {
+      phrase.replaceWith(
+        sentences(
+          t.semantic.items,
+          sources,
+          () => playFrom(t.start),
+          (ref, id) => {
+            if ($("#filter").value) {
+              $("#filter").value = "";
+              renderTurns();
+            }
+            const original = document.querySelector('#turns [data-unit="' + id + '"]');
+            original?.scrollIntoView({ block: "nearest" });
+            original?.animate([{ background: "#fff0bc" }, { background: "transparent" }], {
+              duration: 2200,
+            });
+            playFrom(ref.start);
+          },
+        ),
+      );
+    } else {
+      phrase.textContent = t.text;
+      phrase.onclick = () => playFrom(t.start);
+    }
     item.querySelector(".edit").onclick = () => edit(i);
     list.append(item);
   }
@@ -267,12 +318,13 @@ function modal(heading, body, action, handler) {
   $("#error").hidden = true;
   $("#submit").textContent = action || "知道了";
   $("#return").hidden = !handler;
+  $("#return").textContent = "取消";
   $("#submit").disabled = false;
   $("#form").onsubmit = async (e) => {
     e.preventDefault();
     $("#submit").disabled = true;
     try {
-      if (handler) await handler();
+      if (handler && (await handler()) === false) return;
       dialog.close();
     } catch (error) {
       $("#error").textContent = error.message;
@@ -296,16 +348,20 @@ dialog.onclose = () => {
 async function ready() {
   const state = await json("/api/status");
   modelsReady = state.ready;
+  semanticReady = state.semantic;
   custom = state.method === "custom";
   $("#status").classList.toggle("ready", modelsReady);
-  $("#status span").textContent = modelsReady ? "模型已就绪" : "模型未安装";
+  $("#status span").textContent =
+    modelsReady && semanticReady ? "模型已就绪" : modelsReady ? "缺少语义模型" : "缺少语音模型";
   return modelsReady;
 }
 function modelInfo() {
   modal(
-    "语音模型",
-    `<p>${modelsReady ? "已校验语音模型，可使用导入音频与麦克风。" : "样例与文本校对可直接使用。请在服务所在电脑的项目环境中运行以下命令，下载约 192 MB 的语音模型后刷新本页。"}</p>
+    "模型与隐私",
+    `<p>${modelsReady ? "已校验语音模型，可使用导入音频与麦克风。" : "样例与文本校对可直接使用。请在服务所在电脑的项目环境中运行以下命令，下载约 216 MB 的语音和语义模型后刷新本页。"}</p>
     ${modelsReady ? "" : "<code>python -m speech_density.models</code>"}
+    <p>${semanticReady ? "本机语义模型已就绪，分析时无需调用大模型。" : "未检测到中文语义编码器，当前使用表达密度。运行以下命令下载约 24 MB 后刷新。"}</p>
+    ${semanticReady ? "" : "<code>python -m speech_density.models --semantic-only</code>"}
     <p>Silero 检测语音，CAM++ 提取说话人特征，SenseVoiceSmall 生成转写。编号只在单次会话内有效，重叠发言可能归错人。</p>
     <p>${privacy}</p>`,
   );
@@ -318,11 +374,13 @@ $("#help").onclick = $("#aboutTotal").onclick = () => {
   modal(
     "评分说明",
     `
-    <p>${custom ? "已启用自定义回归模型，权重来自本机标注训练。" : "默认按内容语速（65%）、内容占比（25%）和新颖度贡献（10%）估算。语速贡献有上限，填充词和重复表达会降低分数。"}</p>
+    <p>语义密度按每分钟新增要点（65%，每分钟 15 条封顶）和新增分句占比（35%）计分。事实指可核查的陈述，观点指具体建议或有依据的判断。两者首次出现各算一个要点。</p>
+    <p>最近 128 个分句中已有的内容，跨说话人复述也只计首次。点击重复旁的时间可回听原句。模型可能误判数字、否定和转写错误。</p>
+    <p>表达密度沿用原来的算法。${custom ? "已启用自定义回归模型，权重来自本机标注训练。" : "默认按内容语速（65%）、内容占比（25%）和新颖度贡献（10%）估算。语速贡献有上限，填充词和重复表达会降低分数。"}</p>
     <div class="grades">${["S", "A", "B", "C", "D"].map((g, i) => `<div>${grade({ grade: g })}${["90–100", "75–89", "60–74", "40–59", "0–39"][i]}</div>`).join("")}</div>
-    <p>一个汉字、英文单词或数字组各算一个单位。总分和个人分均合并相应文本、按发言时长重新计算。空白间隔不计入语速。</p>
+    <p>一个汉字、英文单词或数字组各算一个单位。时间取实际发言时长，忽略片段间的静音。</p>
     <p>短于 8 秒或不足 20 个单位的样本波动较大。短于 1 秒或不足 4 个单位时暂不评分。点击转写文字可回放，点击笔形图标可校对。</p>
-    <p>分数无法判断事实真伪或观点价值。请结合语境使用。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/scoring.md" target="_blank" rel="noopener noreferrer">查看算法说明</a></p>`,
+    <p>分数无法判断事实真伪或观点价值。请结合语境使用。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/semantics.md" target="_blank" rel="noopener noreferrer">查看算法说明</a></p>`,
   );
 };
 function edit(index) {
@@ -358,8 +416,8 @@ $("#export").onclick = () => {
   modal(
     "导出报告",
     `
-    <label>文件格式<select id="format"><option value="txt">TXT · 分段转写与评分</option><option value="json">JSON · 完整指标和时间戳</option><option value="jsonl">JSONL · 人工标注模板（每人一条）</option></select></label>
-    <p>报告包含转写文本，不含原始音频。请妥善保管。人工标注模板只收录达到评分门槛的发言，需自行填写 0–100 分。</p>`,
+    <label>文件格式<select id="format"><option value="txt">TXT · 分段转写与评分</option><option value="json">JSON · 完整指标和时间戳</option><option value="jsonl">JSONL · 表达密度人工评分模板（每人一条）</option></select></label>
+    <p>报告包含转写文本，不含原始音频。请妥善保管。语义自动标注请导出 JSON 并使用 annotate 命令。JSONL 模板用于手动填写表达密度分数。</p>`,
     "下载报告",
     () => {
       const format = $("#format").value;
@@ -385,19 +443,7 @@ $("#export").onclick = () => {
         text =
           format === "json"
             ? JSON.stringify({ title, duration, offset, ...report }, null, 2)
-            : [
-                title,
-                `片长 ${time(duration)}，原始起点 ${offset} 秒，综合信息密度 ${report.overall.score ?? "—"}（${report.overall.grade}）`,
-                ...report.speakers.map(
-                  (s) =>
-                    `${label(s.speaker)} · ${time(s.seconds)} · ${s.score ?? "—"}（${s.grade}）${s.low_sample ? " 短样本" : ""}`,
-                ),
-                "",
-                ...report.segments.map(
-                  (t) =>
-                    `[${time(t.start)}–${time(t.end)}] ${label(t.speaker)} · ${t.score ?? "—"}（${t.grade}）${t.low_sample ? " 短样本" : ""}\n${t.text}`,
-                ),
-              ].join("\n");
+            : exportText(report, title, duration, offset, semanticMode);
       const link = document.createElement("a");
       link.href = URL.createObjectURL(
         new Blob([text], { type: format === "json" ? "application/json" : "text/plain;charset=utf-8" }),
@@ -662,3 +708,30 @@ window.addEventListener("pagehide", () => {
 });
 ready().catch((e) => notify(e.message));
 example().catch((e) => notify(e.message));
+
+$("#tryText").onclick = () => {
+  if (!semanticReady) return modelInfo();
+  modal(
+    "文本试算",
+    `<p>输入一段中文发言和实际讲话时长。结果仅在此处显示，不改变当前会话。${local ? "" : "文字将交给当前服务器处理，请勿输入敏感信息。"}</p>
+    <label>转写文本<textarea id="trial" rows="4" maxlength="2000" required>本周新增了三百名用户。换句话说，这周新用户有三百人。我建议先回访这些用户。嗯，挺好的。</textarea></label>
+    <label>讲话时长（秒）<input id="trialTime" type="number" min="1" max="3600" step="any" value="15" required></label>
+    <div id="textResults" role="status"></div>`,
+    "试算",
+    async () => {
+      const target = $("#textResults");
+      const text = $("#trial").value.trim();
+      if (!text) throw new Error("请输入发言。");
+      const temp = await calculate([{ speaker: 1, start: 0, end: $("#trialTime").valueAsNumber, text }]);
+      if (!target.isConnected) return false;
+      const s = temp.overall.semantic;
+      if (!s) throw new Error("请先下载语义模型。");
+      target.innerHTML = `<strong>语义密度 ${s.score ?? "—"} · ${s.grade} ${temp.overall.low_sample ? "（短样本）" : ""}</strong><div class="rateRow">${metrics(s)}</div>`;
+      target.append(sentences(temp.segments[0].semantic.items, origins(temp)));
+      $("#error").hidden = true;
+      $("#return").textContent = "关闭";
+      target.scrollIntoView({ block: "nearest" });
+      return false;
+    },
+  );
+};

@@ -13,9 +13,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, FiniteFloat
 from starlette.concurrency import run_in_threadpool
 
-from . import models
+from . import encoder, models
 from .report import build_report
 from .scoring import load_model
+from .semantic import SemanticSession
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 logger = logging.getLogger("uvicorn.error")
@@ -69,7 +70,11 @@ async def guard(request: Request, call_next):
 
 @app.get("/api/status")
 def status():
-    return {"ready": models.ready(), "method": "custom" if model else "baseline"}
+    return {
+        "ready": models.ready(),
+        "semantic": encoder.ready(),
+        "method": "custom" if model else "baseline",
+    }
 
 
 class Turn(BaseModel):
@@ -89,7 +94,7 @@ def report(turns: list[Turn]):
     return build_report([turn.model_dump() for turn in turns], model)
 
 
-def transcribe(session, turns, data, final):
+def transcribe(session, turns, data, final, semantics):
     samples = np.frombuffer(data, dtype="<i2").astype(np.float32) / 32768.0
     # Never run two calls on the shared native inference engine concurrently.
     with engine_lock:
@@ -97,7 +102,7 @@ def transcribe(session, turns, data, final):
     if new:
         turns.extend(new)
     if new or final:
-        return build_report(turns, model)
+        return build_report(turns, model, session=semantics)
     return None
 
 
@@ -114,6 +119,7 @@ async def stream(ws: WebSocket):
             )
             return
         session = await run_in_threadpool(new_session)
+        semantics = await run_in_threadpool(SemanticSession)
         turns = []
         total = 0
         await ws.send_json({"type": "ready"})
@@ -130,7 +136,7 @@ async def stream(ws: WebSocket):
             if total > MAX_SECONDS * RATE:
                 await ws.send_json({"error": "单次最长分析 60 分钟"})
                 return
-            result = await run_in_threadpool(transcribe, session, turns, data, final)
+            result = await run_in_threadpool(transcribe, session, turns, data, final, semantics)
             await ws.send_json(
                 {
                     "type": "done" if final else "update",

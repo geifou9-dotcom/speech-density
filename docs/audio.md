@@ -5,7 +5,7 @@
 按[快速开始](../README.md)安装 Python 依赖，在同一个虚拟环境中运行
 
 ```sh
-python -m speech_density.models
+python -m speech_density.models --audio-only
 ```
 
 这条命令从 [sherpa-onnx 的 GitHub Releases](https://github.com/k2-fsa/sherpa-onnx/releases) 下载约 192 MB 的文件，并校验 SHA-256。安装后约占 269 MB，解压期间建议至少留出 500 MB 可用空间。重复执行会跳过校验通过的模型。安装完成后，语音推理使用 CPU，支持离线运行。
@@ -14,7 +14,7 @@ python -m speech_density.models
 
 ```sh
 export SPEECH_DENSITY_MODEL_DIR="$HOME/models/speech-density"
-python -m speech_density.models
+python -m speech_density.models --audio-only
 ```
 
 Windows PowerShell 中可用 `$env:SPEECH_DENSITY_MODEL_DIR = "$HOME\models\speech-density"`。离线设备可以从联网设备复制整个缓存目录，使用相同的项目版本启动。若模型下载中断，可直接重新运行安装命令。若出现校验失败，先检查代理和上游文件是否有变更，保留校验步骤。
@@ -48,6 +48,6 @@ Windows PowerShell 中可用 `$env:SPEECH_DENSITY_MODEL_DIR = "$HOME\models\spee
 
 ## 示例音频
 
-[产品周会](../speech_density/web/demo.mp3) 是一段 34 秒的原创虚构对话，用 [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 的 `zf_001` 和 `zm_010` 两种合成音色在本机生成。合成模型采用 Apache 2.0 许可证，使用 [sherpa-onnx 的量化版本](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2)。仓库不包含模型权重。
+[产品周会](../speech_density/web/demo.mp3) 是一段约 32 秒的原创虚构对话，用 [Kokoro-82M-v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) 的 `zf_001` 和 `zm_010` 两种合成音色在本机生成。合成模型采用 Apache 2.0 许可证，使用 [sherpa-onnx 的量化版本](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-int8-multi-lang-v1_1.tar.bz2)。仓库不包含模型权重。
 
 启动页面使用[生成原稿和计时](../speech_density/web/demo.json)计算示例分数。将同一个 MP3 导入页面会重新运行语音模型，转写和分段可能与原稿不同。例如“新版”可能识别成“心版”。这段录音只有清晰、无重叠的普通话，无法评估嘈杂会议或口音较重的情况。

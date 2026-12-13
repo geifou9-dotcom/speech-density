@@ -35,3 +35,9 @@ reports/
 !examples/ratings.demo.jsonl
 !speech_density/web/demo.json
 !speech_density/web/demo.mp3
+!examples/semantic.raw.jsonl
+!examples/semantic.seed.jsonl
+!examples/semantic.eval.jsonl
+!examples/semantic.teacher.jsonl
+!speech_density/semantic-v1.json
+!examples/semantic.reviewed.jsonl

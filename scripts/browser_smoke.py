@@ -28,8 +28,19 @@ def check_ui(page):
     for width in [320, 390, 768, 1380]:
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth") <= width
-    page.click("#play")
+    page.click("#tryText")
+    page.click("#submit")
+    page.wait_for_selector("#textResults .duplicate")
+    assert page.locator("#textResults .opinion").count() == 1
+    page.click("#return")
+    page.click("#lexicalMode")
+    assert page.locator(".unit").count() == 0
+    page.click("#meaningMode")
+    page.select_option("#filter", "2")
+    page.locator(".reference").first.click()
     page.wait_for_selector(".turn.active")
+    assert page.locator("#filter").input_value() == ""
+    assert 8 <= page.locator("#audio").evaluate("a => a.currentTime") < 12
     page.click("#forward")
     page.click("#play")
     assert page.locator("#audio").evaluate("a => a.currentTime") >= 5
@@ -51,7 +62,7 @@ def check_file(page):
     page.set_input_files("#file", DEMO)
     page.wait_for_selector("#clip")
     page.fill("#from", "0.2")
-    page.fill("#to", "33.8")
+    page.fill("#to", "31.7")
     page.check(CONSENT)
     page.click("#submit")
     page.wait_for_function('document.querySelector("#badge").textContent==="已完成"', timeout=60000)
@@ -65,7 +76,9 @@ def check_file(page):
         contents = dl.value.path().read_text(encoding="utf-8")
         if fmt == "json":
             report = json.loads(contents)
-            assert report["offset"] == 0.2 and report["duration"] == 33.6
+            assert report["offset"] == 0.2 and report["duration"] == 31.5
+            assert report["semantic_version"] == 1
+            assert "repeats" in report["overall"]["semantic"]
         else:
             labels = [json.loads(line) for line in contents.splitlines()]
             assert len(labels) == 2 and all(row["score"] is None for row in labels)

@@ -32,7 +32,13 @@
     </header>
     <main class="wrap">
       <div class="heading">
-        <h1>分析工作台</h1>
+        <div class="modes">
+          <h1>分析工作台</h1>
+          <div class="switch" id="mode" aria-label="评分方式">
+            <button id="meaningMode" aria-pressed="true">语义密度</button>
+            <button id="lexicalMode" aria-pressed="false">表达密度</button>
+          </div>
+        </div>
         <div class="actions">
           <button id="schedule"><i data-i="clock"></i>定时监听</button>
           <button id="import"><i data-i="upload"></i>导入音频</button>
@@ -99,6 +105,11 @@
           <audio id="audio" preload="metadata"></audio>
         </div>
       </section>
+      <div id="insights" class="panel" hidden>
+        <div id="insightMetrics" class="rateRow"></div>
+        <span class="note">事实为可核查陈述，未经核验</span>
+        <button id="tryText" class="bare"><i data-i="edit"></i>文本试算</button>
+      </div>
       <div class="details">
         <section class="panel compare">
           <div class="sectionTitle">
