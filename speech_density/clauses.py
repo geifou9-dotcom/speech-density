@@ -82,7 +82,7 @@ def _split_sentence(text):
         right = text[next_start : next_start + _LIMIT].lstrip()
         if not left or not right or _DEPENDENT.fullmatch(left) or _REASON.match(right):
             continue
-        if left.endswith("的话"):
+        if left.endswith(("的话", "所以", "因此", "因而", "从而")):
             continue
         if kind != "comma" and (len(left) < 3 or left.endswith(("，", ","))):
             continue

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import encoder
+from . import encoder, value
 from .clauses import split_units
 from .meaning import KINDS, WINDOW, Unit, clean, duplicate_of, features
 from .scoring import _grade
@@ -63,12 +63,18 @@ def predict(units: list[Unit], weights, history, start=0) -> list[dict]:
     return predictions
 
 
-def summarize(items, seconds, eligible):
+def summarize(items, seconds, eligible, *, weighted=False):
     facts = opinions = repeats = other = 0
+    counts = dict.fromkeys(value.ROLES, 0)
     for item in items:
+        if "role" in item:
+            weighted = True
         if item["duplicate_of"] is not None:
             repeats += 1
-        elif item["kind"] == "fact":
+            continue
+        if "role" in item:
+            counts[item["role"]] += 1
+        if item["kind"] == "fact":
             facts += 1
         elif item["kind"] == "opinion":
             opinions += 1
@@ -77,7 +83,13 @@ def summarize(items, seconds, eligible):
     new = facts + opinions
     rate = 60 * new / seconds if seconds > 0 else 0.0
     n = new + repeats + other
-    score = round(65 * min(1, rate / 15) + 35 * new / n) if eligible and n else None
+    score_rate = rate
+    extra = {}
+    if weighted:
+        points = sum(value.VALUES[role] * count for role, count in counts.items())
+        score_rate = 60 * points / seconds if seconds > 0 else 0.0
+        extra = {"value_points_per_minute": round(score_rate, 1), "role_counts": counts}
+    score = round(65 * min(1, score_rate / 15) + 35 * new / n) if eligible and n else None
     return {
         "facts": facts,
         "opinions": opinions,
@@ -86,6 +98,7 @@ def summarize(items, seconds, eligible):
         "points_per_minute": round(rate, 1),
         "score": score,
         "grade": _grade(score) if score is not None else "—",
+        **extra,
     }
 
 
@@ -93,8 +106,17 @@ class SemanticSession:
     """Cache only this connection's past predictions and a bounded vector window."""
 
     def __init__(self):
-        path = Path(os.getenv("SPEECH_DENSITY_SEMANTIC_MODEL", DEFAULT))
-        self.weights = load_weights(path) if encoder.ready() else None
+        old = os.getenv("SPEECH_DENSITY_SEMANTIC_MODEL")
+        current = os.getenv("SPEECH_DENSITY_VALUE_MODEL")
+        self.version = None
+        self.weights = None
+        if encoder.ready():
+            if old and not current:
+                self.version = VERSION
+                self.weights = load_weights(Path(old))
+            else:
+                self.version = value.VERSION
+                self.weights = value.load_weights(Path(current or value.DEFAULT))
         self.history = deque(maxlen=WINDOW)
         self.rows = []
         self.next_id = 0
@@ -105,7 +127,13 @@ class SemanticSession:
         for turn in turns:
             original = split_units(turn["text"])
             texts = list(map(clean, original))
-            units = [Unit(t, v) for t, v in zip(texts, encoder.encode(texts))]
-            outputs = predict(units, self.weights, self.history, self.next_id)
+            if self.version == value.VERSION:
+                units = value.encode_claims(texts)
+                outputs = value.predict(
+                    units, self.weights, self.history, self.next_id, speaker=turn.get("speaker")
+                )
+            else:
+                units = [Unit(t, v) for t, v in zip(texts, encoder.encode(texts))]
+                outputs = predict(units, self.weights, self.history, self.next_id)
             self.next_id += len(outputs)
             self.rows.append([dict(pred, text=t) for pred, t in zip(outputs, original)])

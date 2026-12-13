@@ -1,0 +1,55 @@
+seed-stall	other	evidence	other	evidence	evidence	proposal	proposal	other
+seed-subway	evidence	other	insight	evidence	other	evidence	evidence	proposal
+seed-bakery	other	insight	proposal	evidence	insight	other	proposal	action
+seed-checkin	evidence	evidence	other	other	evidence	proposal	evidence	proposal	other
+seed-parcel	other	evidence	evidence	other	proposal	evidence	action
+seed-accessibility	proposal	evidence	other	insight	proposal	evidence	evidence	other
+seed-fishing	other	evidence	evidence	proposal	other	evidence	proposal	other
+seed-cinema	evidence	proposal	other	evidence	proposal	evidence	other	proposal
+seed-bookkeeping	evidence	evidence	other	evidence	evidence	proposal	other	evidence
+seed-clay	proposal	other	evidence	evidence	proposal	other	proposal	evidence
+seed-afterclass	other	action	action	other	proposal	action	proposal
+seed-gallery	evidence	other	evidence	proposal	proposal	other	evidence	evidence	other
+seed-orchard	other	evidence	proposal	evidence	other	proposal	proposal	evidence
+seed-waterbill	evidence	other	proposal	evidence	insight	evidence	other	proposal
+seed-running	other	evidence	evidence	other	proposal	evidence	evidence
+seed-audio	evidence	proposal	other	evidence	insight	evidence	other	proposal
+seed-bike	other	proposal	evidence	other	evidence	evidence	proposal
+seed-payroll	evidence	evidence	evidence	other	evidence	proposal	other	proposal	other	other
+seed-potluck	proposal	other	action	evidence	other	proposal	proposal
+seed-supply	action	action	other	action	proposal	evidence	other	proposal	other
+seed-debate	other	insight	evidence	proposal	other	evidence	proposal	other
+seed-mailing	evidence	other	evidence	proposal	other	evidence	action	proposal
+seed-migratory	other	evidence	evidence	insight	other	proposal	evidence	proposal
+seed-refund	evidence	other	evidence	evidence	proposal	other	action	other
+seed-clinic	other	evidence	proposal	evidence	evidence	proposal	other	proposal	other	other
+seed-translation	insight	other	evidence	evidence	other	proposal	evidence	proposal
+seed-trail	evidence	evidence	other	insight	evidence	other	evidence	proposal
+seed-clinicpet	evidence	evidence	other	proposal	evidence	other	proposal	other
+seed-power	other	evidence	evidence	insight	evidence	evidence	proposal	other
+seed-theater	proposal	evidence	other	action	proposal	other	evidence	proposal
+seed-server	evidence	evidence	other	evidence	proposal	other	evidence
+seed-tailor	other	evidence	other	proposal	evidence	evidence	evidence
+seed-harbor	evidence	other	evidence	evidence	other	evidence	proposal
+seed-repair	other	evidence	evidence	proposal	other	evidence	evidence	other
+seed-lease	evidence	evidence	other	proposal	evidence	action	proposal	other
+seed-bistro	other	evidence	evidence	proposal	evidence	other	evidence	proposal
+seed-badminton	proposal	other	evidence	evidence	other	proposal	evidence	other
+seed-greenroof	other	proposal	evidence	other	evidence	proposal	action	other
+seed-podcast	evidence	other	insight	evidence	other	insight	other	evidence
+seed-returns	other	evidence	evidence	proposal	other	evidence	proposal	other
+seed-reading	evidence	proposal	other	proposal	evidence	proposal	action	other
+seed-casting	insight	evidence	proposal	other	evidence	insight	other	evidence
+seed-canteen	evidence	other	insight	evidence	proposal	evidence	proposal	other
+seed-finance	other	evidence	evidence	proposal	evidence	other	proposal	proposal	other
+seed-mending	proposal	evidence	other	evidence	proposal	proposal	other	evidence
+raw-00	evidence	evidence	other	evidence	evidence	proposal	other
+raw-01	evidence	evidence	evidence	other	proposal	other	action
+raw-02	evidence	evidence	evidence	other	proposal	proposal	evidence
+raw-03	evidence	evidence	evidence	other	proposal	proposal	action
+raw-04	evidence	evidence	evidence	evidence	evidence	proposal	other
+raw-05	other	evidence	evidence	evidence	proposal	proposal	other
+raw-06	evidence	evidence	evidence	evidence	insight	proposal	other
+raw-07	action	action	action	evidence	proposal	proposal	other
+raw-08	evidence	evidence	evidence	proposal	proposal	other	other
+raw-09	evidence	evidence	evidence	evidence	insight	proposal	other

@@ -120,15 +120,13 @@ function showReport(result) {
         <strong class="speakerScore">${p.score ?? "—"}</strong>${grade(p)}
       </div>
       <div class="bar" title="信息密度得分"><span style="width:${p.score ?? 0}%"></span></div>
-      <div class="rateRow">
-        ${
-          semanticMode
-            ? metrics(p.semantic)
-            : `<div><span title="每分钟汉字、英文单词或数字组数量">语速 / 分钟</span><strong>${Math.round(p.rate)}</strong></div>
+      ${
+        semanticMode
+          ? metrics(p.semantic)
+          : `<div class="rateRow"><div><span title="每分钟汉字、英文单词或数字组数量">语速 / 分钟</span><strong>${Math.round(p.rate)}</strong></div>
         <div><span>填充词占比</span><strong>${percent(p.filler_ratio)}</strong></div>
-        <div><span>重复占比</span><strong>${percent(p.repeat_ratio)}</strong></div>`
-        }
-      </div>
+        <div><span>重复占比</span><strong>${percent(p.repeat_ratio)}</strong></div></div>`
+      }
     </article>`,
       )
       .join("") || `<p class="empty">${busy ? "等待有效语音…" : "暂无可评分的发言"}</p>`;
@@ -357,7 +355,7 @@ async function ready() {
 }
 function modelInfo() {
   modal(
-    "模型与隐私",
+    "模型与隐私 · v0.3",
     `<p>${modelsReady ? "已校验语音模型，可使用导入音频与麦克风。" : "样例与文本校对可直接使用。请在服务所在电脑的项目环境中运行以下命令，下载约 216 MB 的语音和语义模型后刷新本页。"}</p>
     ${modelsReady ? "" : "<code>python -m speech_density.models</code>"}
     <p>${semanticReady ? "本机语义模型已就绪，分析时无需调用大模型。" : "未检测到中文语义编码器，当前使用表达密度。运行以下命令下载约 24 MB 后刷新。"}</p>
@@ -371,10 +369,16 @@ $("#status").onclick = () =>
     .then(modelInfo)
     .catch((e) => notify(e.message));
 $("#help").onclick = $("#aboutTotal").onclick = () => {
+  const weighted = Number.isFinite(report.overall.semantic?.value_points_per_minute);
   modal(
     "评分说明",
     `
-    <p>语义密度按每分钟新增要点（65%，每分钟 15 条封顶）和新增分句占比（35%）计分。事实指可核查的陈述，观点指具体建议或有依据的判断。两者首次出现各算一个要点。</p>
+    ${
+      weighted
+        ? `<p>语义密度的 65% 来自每分钟新增要点的权重之和，达到 15 即满分。其余 35% 来自新增要点占全部分句的比例，每个新要点只算一次。</p>
+        <p>每条事实计 1.0，决策或承诺计 1.2，有依据的判断计 1.1，具体建议计 0.8。提问、寒暄等其他内容和重复表述均计 0。各类数量不含重复。</p>`
+        : `<p>语义密度按每分钟新增要点（65%，每分钟 15 条封顶）和新增分句占比（35%）计分。事实指可核查的陈述，观点指具体建议或有依据的判断。两者首次出现各算一个要点。</p>`
+    }
     <p>最近 128 个分句中已有的内容，跨说话人复述也只计首次。点击重复旁的时间可回听原句。模型可能误判数字、否定和转写错误。</p>
     <p>表达密度沿用原来的算法。${custom ? "已启用自定义回归模型，权重来自本机标注训练。" : "默认按内容语速（65%）、内容占比（25%）和新颖度贡献（10%）估算。语速贡献有上限，填充词和重复表达会降低分数。"}</p>
     <div class="grades">${["S", "A", "B", "C", "D"].map((g, i) => `<div>${grade({ grade: g })}${["90–100", "75–89", "60–74", "40–59", "0–39"][i]}</div>`).join("")}</div>
@@ -709,12 +713,24 @@ window.addEventListener("pagehide", () => {
 ready().catch((e) => notify(e.message));
 example().catch((e) => notify(e.message));
 
+const trials = {
+  paraphrase: "本周新增了三百名用户。换句话说，这周新用户有三百人。我建议先回访这些用户。嗯，挺好的。",
+  decision: "我建议周五发布新版。我们的建议是星期五上线新版本。我们决定周五发布新版。周五已经发布了新版。",
+  number: "咖啡用九十度的水。浸泡需要九十秒。泡一分半就够了。浸泡时间改成两分钟。",
+  reasoning: "我们订单减少是因为价格太高。订单下降的原因是定价过高。订单减少是因为广告投放不足。",
+};
 $("#tryText").onclick = () => {
   if (!semanticReady) return modelInfo();
   modal(
     "文本试算",
     `<p>输入一段中文发言和实际讲话时长。结果仅在此处显示，不改变当前会话。${local ? "" : "文字将交给当前服务器处理，请勿输入敏感信息。"}</p>
-    <label>转写文本<textarea id="trial" rows="4" maxlength="2000" required>本周新增了三百名用户。换句话说，这周新用户有三百人。我建议先回访这些用户。嗯，挺好的。</textarea></label>
+    <div class="examples" role="group" aria-label="试算样例">
+      <button type="button" data-example="paraphrase" aria-pressed="true">同义复述</button>
+      <button type="button" data-example="decision" aria-pressed="false">建议与决定</button>
+      <button type="button" data-example="number" aria-pressed="false">数字与单位</button>
+      <button type="button" data-example="reasoning" aria-pressed="false">因果判断</button>
+    </div>
+    <label>转写文本<textarea id="trial" rows="3" maxlength="2000" required></textarea></label>
     <label>讲话时长（秒）<input id="trialTime" type="number" min="1" max="3600" step="any" value="15" required></label>
     <div id="textResults" role="status"></div>`,
     "试算",
@@ -722,11 +738,13 @@ $("#tryText").onclick = () => {
       const target = $("#textResults");
       const text = $("#trial").value.trim();
       if (!text) throw new Error("请输入发言。");
-      const temp = await calculate([{ speaker: 1, start: 0, end: $("#trialTime").valueAsNumber, text }]);
-      if (!target.isConnected) return false;
+      const end = $("#trialTime").valueAsNumber;
+      const temp = await calculate([{ speaker: 1, start: 0, end, text }]);
+      if (!target.isConnected || text !== $("#trial").value.trim() || end !== $("#trialTime").valueAsNumber)
+        return false;
       const s = temp.overall.semantic;
       if (!s) throw new Error("请先下载语义模型。");
-      target.innerHTML = `<strong>语义密度 ${s.score ?? "—"} · ${s.grade} ${temp.overall.low_sample ? "（短样本）" : ""}</strong><div class="rateRow">${metrics(s)}</div>`;
+      target.innerHTML = `<strong>语义密度 ${s.score ?? "—"} · ${s.grade} ${temp.overall.low_sample ? "（短样本）" : ""}</strong>${metrics(s)}`;
       target.append(sentences(temp.segments[0].semantic.items, origins(temp)));
       $("#error").hidden = true;
       $("#return").textContent = "关闭";
@@ -734,4 +752,20 @@ $("#tryText").onclick = () => {
       return false;
     },
   );
+  const field = $("#trial");
+  const presets = dialog.querySelectorAll("[data-example]");
+  const clear = () => {
+    $("#textResults").replaceChildren();
+    $("#error").hidden = true;
+    for (const button of presets)
+      button.setAttribute("aria-pressed", String(trials[button.dataset.example] === field.value));
+  };
+  field.value = trials.paraphrase;
+  field.oninput = $("#trialTime").oninput = clear;
+  for (const button of presets) {
+    button.onclick = () => {
+      field.value = trials[button.dataset.example];
+      clear();
+    };
+  }
 };

@@ -173,6 +173,10 @@ footer,
   color: #637088;
   font-size: 14px;
 }
+.brand small {
+  margin-left: 5px;
+  color: var(--sub);
+}
 nav {
   gap: 23px;
 }
@@ -968,23 +972,53 @@ dialog code {
 }
 #insightMetrics {
   flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+#insightMetrics .rateRow {
+  flex: 1;
   max-width: 660px;
 }
-#insightMetrics div {
+#insightMetrics .rateRow > div {
   display: flex;
   gap: 11px;
   align-items: center;
   justify-content: center;
+  white-space: nowrap;
 }
-#insightMetrics span {
+#insightMetrics .rateRow span {
   font-size: 13px;
   margin-bottom: 0;
 }
 #insightMetrics strong {
   font-size: 22px;
 }
-#insightMetrics div:first-child strong {
+#insightMetrics .rateRow > div:first-child strong {
   color: var(--accent);
+}
+.roleRow {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: var(--soft);
+  font-size: 12px;
+  color: #56637a;
+  margin-top: 12px;
+}
+.roleRow span {
+  white-space: nowrap;
+}
+.roleRow b {
+  color: var(--dark);
+  font-weight: 600;
+}
+#insightMetrics .roleRow {
+  margin: 0;
+  gap: 6px 15px;
 }
 .note {
   font-size: 12px;
@@ -1033,16 +1067,61 @@ dialog code {
   color: #6c3ebe;
   background: #f2ecff;
 }
+.unit[data-role="action"] .category:not(.duplicate) {
+  color: #087362;
+  background: #dcf7f0;
+}
+.unit[data-role="insight"] .category:not(.duplicate) {
+  color: #9b3d75;
+  background: #fceef6;
+}
 .category.duplicate {
   color: #a35311;
   background: #fff0dc;
 }
 .unit .reference {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   color: #9f5318;
+}
+.reference svg {
+  width: 14px;
+  height: 14px;
+}
+.unit .valueWeight {
+  color: #6b768d;
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 28px;
+  text-align: right;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+.examples button {
+  padding: 5px 9px;
+  color: var(--sub);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 7px;
+  font-size: 12px;
+}
+.examples button:hover,
+.examples button[aria-pressed="true"] {
+  color: var(--accent);
+  background: #f2f1ff;
+  border-color: #d9d6ff;
+}
+#textResults:empty {
+  display: none;
 }
 #textResults {
   padding: 13px 0;
-  max-height: 260px;
+  max-height: 320px;
   overflow: auto;
 }
 #textResults .rateRow {
@@ -1050,6 +1129,14 @@ dialog code {
 }
 #textResults strong {
   color: var(--accent);
+}
+#textResults .roleRow {
+  margin: -5px 0 13px;
+}
+@media (max-width: 1160px) {
+  #insights .note {
+    display: none;
+  }
 }
 @media (max-width: 990px) {
   .modes {
@@ -1064,8 +1151,13 @@ dialog code {
   .actions button {
     padding: 0 9px;
   }
-  #insights .note {
-    display: none;
+}
+@media (max-width: 900px) {
+  #insightMetrics .rateRow > div {
+    display: block;
+  }
+  #insightMetrics .roleRow {
+    gap: 4px 8px;
   }
 }
 @media (max-width: 780px) {
@@ -1080,9 +1172,6 @@ dialog code {
   .actions button {
     flex: 1;
   }
-  #insightMetrics div {
-    display: block;
-  }
   #insights {
     padding: 14px 9px;
     gap: 6px;
@@ -1090,8 +1179,31 @@ dialog code {
   #insightMetrics strong {
     font-size: 17px;
   }
-  #insightMetrics span {
+  #insightMetrics .rateRow span {
     font-size: 12px;
+  }
+}
+@media (max-width: 700px) {
+  #insightMetrics {
+    display: grid;
+    gap: 8px;
+  }
+  .roleRow {
+    padding: 7px;
+    gap: 4px 6px;
+  }
+  .unit:has(button.reference) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+  }
+  .unit button.reference {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .unit:has(button.reference) .valueWeight {
+    grid-column: 3;
+    grid-row: 1;
   }
 }
 @media (max-width: 540px) {

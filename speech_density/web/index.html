@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>声析 · 语音信息密度检测器</title>
+    <title>声析 v0.3 · 语音信息密度检测器</title>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -12,7 +12,8 @@
     <header>
       <div class="wrap nav">
         <div class="brand">
-          <img src="mark.svg" width="35" alt="" /><strong>声析</strong><span>语音信息密度检测器</span>
+          <img src="mark.svg" width="35" alt="" /><strong>声析</strong
+          ><span>语音信息密度检测器 <small>v0.3</small></span>
         </div>
         <nav>
           <button id="status" class="bare"><i class="dot"></i><span>检查模型</span></button>
@@ -106,7 +107,7 @@
         </div>
       </section>
       <div id="insights" class="panel" hidden>
-        <div id="insightMetrics" class="rateRow"></div>
+        <div id="insightMetrics"></div>
         <span class="note">事实为可核查陈述，未经核验</span>
         <button id="tryText" class="bare"><i data-i="edit"></i>文本试算</button>
       </div>

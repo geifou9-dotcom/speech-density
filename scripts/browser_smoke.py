@@ -22,16 +22,68 @@ def schedule_soon(page):
     }""")
 
 
+def download(page, fmt):
+    page.click("#export")
+    page.select_option("#format", fmt)
+    with page.expect_download() as dl:
+        page.click("#submit")
+    return dl.value.path().read_text(encoding="utf-8")
+
+
+def check_semantics(page):
+    report = json.loads(download(page, "json"))
+    text = download(page, "txt")
+    assert "重复" in text and "↩ #" in text
+    assert "说话人" in page.locator("#turns .reference").first.inner_text()
+    if report["semantic_version"] == 1:
+        assert "每分钟加权" not in text and not page.locator(".roleRow").count()
+        return
+    names = ("evidence", "action", "insight", "proposal", "other")
+    labels = ("事实", "决策/承诺", "判断", "建议", "其他")
+    for i, row in enumerate([report["overall"], *report["speakers"]]):
+        summary = row["semantic"]
+        rate = f"{summary['value_points_per_minute']:.1f}"
+        panel = page.locator("#insightMetrics" if not i else ".speaker").nth(max(0, i - 1))
+        assert panel.locator(".rateRow strong").first.inner_text() == rate
+        assert "每分钟加权 " + rate in text
+        assert panel.locator(".roleRow span").all_text_contents() == [
+            f"{label} {summary['role_counts'][key]}" for key, label in zip(names, labels)
+        ]
+    for turn in report["segments"]:
+        for item in turn["semantic"]["items"]:
+            unit = page.locator(f"#turns [data-unit='{item['id']}']")
+            assert unit.get_attribute("data-role") == item["role"]
+            weight = f"{item['value_weight']:.1f}"
+            assert unit.locator(".valueWeight").inner_text().lstrip("+") == weight
+            assert f"权重 {weight} · {item['text']}" in text
+            if item["duplicate_of"] is not None:
+                assert weight == "0.0" and f"↩ #{item['duplicate_of'] + 1}" in text
+
+
 def check_ui(page):
     page.wait_for_selector(".turn")
     page.wait_for_selector("#status.ready")
     for width in [320, 390, 768, 1380]:
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth") <= width
+    check_semantics(page)
     page.click("#tryText")
     page.click("#submit")
     page.wait_for_selector("#textResults .duplicate")
     assert page.locator("#textResults .opinion").count() == 1
+    if page.locator("#textResults .roleRow").count():
+        page.click('[data-example="decision"]')
+        assert not page.locator("#textResults .unit").count()
+        page.click("#submit")
+        page.wait_for_selector("#textResults .duplicate")
+        assert page.locator("#textResults .category").all_text_contents() == [
+            "建议",
+            "重复",
+            "决策/承诺",
+            "事实",
+        ]
+        page.fill("#trialTime", "35")
+        assert not page.locator("#textResults .unit").count()
     page.click("#return")
     page.click("#lexicalMode")
     assert page.locator(".unit").count() == 0
@@ -69,15 +121,11 @@ def check_file(page):
     assert page.locator(".turn").count() == 8
     assert page.locator(".speaker").count() == 2
     for fmt in ["json", "jsonl"]:
-        page.click("#export")
-        page.select_option("#format", fmt)
-        with page.expect_download() as dl:
-            page.click("#submit")
-        contents = dl.value.path().read_text(encoding="utf-8")
+        contents = download(page, fmt)
         if fmt == "json":
             report = json.loads(contents)
             assert report["offset"] == 0.2 and report["duration"] == 31.5
-            assert report["semantic_version"] == 1
+            assert report["semantic_version"] in (1, 2)
             assert "repeats" in report["overall"]["semantic"]
         else:
             labels = [json.loads(line) for line in contents.splitlines()]

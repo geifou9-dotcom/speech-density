@@ -41,3 +41,14 @@ reports/
 !examples/semantic.teacher.jsonl
 !speech_density/semantic-v1.json
 !examples/semantic.reviewed.jsonl
+!examples/value.dev.jsonl
+!examples/value.eval.jsonl
+!corpus/mandarin.jsonl
+!speech_density/semantic-v2.json
+!examples/value.supplement.jsonl
+*.tsv
+!examples/value.roles.tsv
+!corpus/votes/q25.tsv
+!corpus/votes/q3.tsv
+!corpus/votes/q4.tsv
+!corpus/utterances.tsv

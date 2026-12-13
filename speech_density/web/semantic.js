@@ -1,32 +1,58 @@
-import { time } from "./visuals.js";
+import { icon, time } from "./visuals.js";
 
-export const typeName = (item) =>
-  item.duplicate_of != null
-    ? "重复"
-    : {
-        fact: "事实",
-        opinion: "观点",
-        other: "其他",
-      }[item.kind];
-export const metrics = (s) =>
-  [
-    ["新增 / 分钟", s.points_per_minute.toFixed(1)],
-    ["独立事实", s.facts],
-    ["有效观点", s.opinions],
-    ["语义重复", s.repeats],
-  ]
-    .map(([name, value]) => `<div><span>${name}</span><strong>${value}</strong></div>`)
+const roles = {
+  evidence: ["事实", "可核查的陈述，未核验真假"],
+  action: ["决策/承诺", "已确定的决定或明确的行动承诺"],
+  insight: ["判断", "有依据的判断或因果解释"],
+  proposal: ["建议", "具体建议或方案"],
+  other: ["其他", "提问、填充词或缺少具体内容"],
+};
+const categories = {
+  ...roles,
+  fact: roles.evidence,
+  opinion: ["观点", "具体建议或有理由的判断"],
+};
+const category = (item) => categories[item.role ?? item.kind] ?? roles.other;
+const weighted = (s) => s?.role_counts && Number.isFinite(s.value_points_per_minute);
+const counts = (s) =>
+  Object.entries(roles).map(([key, [name, hint]]) => [name, Number(s.role_counts[key] ?? 0), hint]);
+
+export function metrics(s) {
+  const rate = ["新增 / 分钟", s.points_per_minute.toFixed(1), "每分钟首次出现的要点数"];
+  const repeats = ["语义重复", s.repeats, "此前已出现过的要点数"];
+  const values = weighted(s)
+    ? [["加权 / 分钟", s.value_points_per_minute.toFixed(1), "每分钟新增要点的权重之和"], rate, repeats]
+    : [
+        rate,
+        ["独立事实", s.facts, "可核查的陈述"],
+        ["有效观点", s.opinions, "具体建议或有依据的判断"],
+        repeats,
+      ];
+  const row = values
+    .map(
+      ([name, value, hint]) =>
+        `<div title="${hint}"><span>${name}</span><strong>${value}</strong></div>`,
+    )
     .join("");
+  const detail = weighted(s)
+    ? `<div class="roleRow" aria-label="各类分句数量，不含重复">${counts(s)
+        .map(([name, value, hint]) => `<span title="${hint}">${name} <b>${value}</b></span>`)
+        .join("")}</div>`
+    : "";
+  return `<div class="rateRow">${row}</div>${detail}`;
+}
 
 // Map once so links can cross speaker and filter boundaries.
 export function origins(report) {
   const map = new Map();
   for (const [index, t] of report.segments.entries()) {
     for (const item of t.semantic?.items || [])
-      map.set(item.id, { index, start: t.start, text: item.text });
+      map.set(item.id, { index, speaker: t.speaker, start: t.start, text: item.text });
   }
   return map;
 }
+
+const sourceLabel = (source) => `说话人 ${source.speaker} · ${time(source.start)}`;
 
 export function sentences(items, sources, seek, jump) {
   const nodes = document.createDocumentFragment();
@@ -35,14 +61,12 @@ export function sentences(items, sources, seek, jump) {
     const line = document.createElement("div");
     line.className = "unit";
     line.dataset.unit = item.id;
+    const [name, hint] = category(item);
     const tag = document.createElement("span");
     tag.className = "category " + (previous ? "duplicate" : item.kind);
-    tag.textContent = typeName(item);
-    tag.title = {
-      fact: "可核查的陈述，未核验真假",
-      opinion: "具体建议或有理由的判断",
-      other: "提问、填充词或缺少具体内容",
-    }[item.kind];
+    if (item.role) line.dataset.role = item.role;
+    tag.textContent = previous ? "重复" : name;
+    tag.title = previous ? `重复的${name}，不再计分` : hint;
     const text = document.createElement(seek ? "button" : "span");
     text.className = "bare phrase";
     text.textContent = item.text;
@@ -54,10 +78,24 @@ export function sentences(items, sources, seek, jump) {
     if (previous) {
       const ref = document.createElement(jump ? "button" : "span");
       ref.className = "bare reference";
-      ref.title = "原句 · " + previous.text;
-      ref.textContent = "↩ " + (jump ? time(previous.start) : "第 " + (item.duplicate_of + 1) + " 句");
-      if (jump) ref.onclick = () => jump(previous, item.duplicate_of);
+      const position = jump ? sourceLabel(previous) : "第 " + (item.duplicate_of + 1) + " 句";
+      ref.title = `原句 · ${position} · ${previous.text}`;
+      const arrow = document.createElement("i");
+      arrow.innerHTML = icon("reply");
+      ref.append(arrow, position);
+      if (jump) {
+        ref.setAttribute("aria-label", "回听原句，" + position);
+        ref.onclick = () => jump(previous, item.duplicate_of);
+      }
       line.append(ref);
+    }
+    if (Number.isFinite(item.value_weight)) {
+      const value = document.createElement("span");
+      value.className = "valueWeight";
+      value.textContent = (item.value_weight > 0 ? "+" : "") + item.value_weight.toFixed(1);
+      value.title = "本句新增信息的权重";
+      value.setAttribute("aria-label", "信息权重 " + item.value_weight);
+      line.append(value);
     }
     nodes.append(line);
   }
@@ -66,20 +104,21 @@ export function sentences(items, sources, seek, jump) {
 
 export function exportText(report, title, duration, offset, mode) {
   const line = (s) => {
-    const score = mode ? s.semantic : s;
+    const score = mode && s.semantic ? s.semantic : s;
     return (score.score ?? "—") + "（" + score.grade + "）" + (s.low_sample ? " 短样本" : "");
   };
-  const summary = (s) =>
-    s.semantic
-      ? " · 事实 " +
-        s.semantic.facts +
-        " · 观点 " +
-        s.semantic.opinions +
-        " · 重复 " +
-        s.semantic.repeats +
-        " · 每分钟新增 " +
-        s.semantic.points_per_minute
-      : "";
+  const summary = ({ semantic: s }) => {
+    if (!s) return "";
+    const detail = weighted(s)
+      ? "每分钟加权 " +
+        s.value_points_per_minute.toFixed(1) +
+        " · " +
+        counts(s)
+          .map(([name, value]) => name + " " + value)
+          .join(" · ")
+      : "事实 " + s.facts + " · 观点 " + s.opinions;
+    return ` · 每分钟新增 ${s.points_per_minute.toFixed(1)} · ${detail} · 重复 ${s.repeats}`;
+  };
   const lines = [
     title,
     "片长 " +
@@ -95,6 +134,9 @@ export function exportText(report, title, duration, offset, mode) {
     lines.push("说话人 " + p.speaker + " · " + time(p.seconds) + " · " + line(p) + summary(p));
   }
   if (report.semantic_version) lines.push("事实标签表示可核查的陈述，内容未经事实核验。");
+  if (weighted(report.overall.semantic))
+    lines.push("各类数量不含重复。权重为模型的评分规则，重复和其他不增加权重。");
+  const sources = origins(report);
   for (const t of report.segments) {
     lines.push(
       "",
@@ -102,15 +144,13 @@ export function exportText(report, title, duration, offset, mode) {
       t.text,
     );
     for (const u of t.semantic?.items || []) {
-      lines.push(
-        "#" +
-          (u.id + 1) +
-          " " +
-          typeName(u) +
-          (u.duplicate_of != null ? " ↩ #" + (u.duplicate_of + 1) : "") +
-          " · " +
-          u.text,
-      );
+      const original = sources.get(u.duplicate_of);
+      const name = category(u)[0];
+      const label = original
+        ? `重复（${name}） ↩ #${u.duplicate_of + 1} · ${sourceLabel(original)}`
+        : name;
+      const weight = Number.isFinite(u.value_weight) ? " · 权重 " + u.value_weight.toFixed(1) : "";
+      lines.push(`#${u.id + 1} ${label}${weight} · ${u.text}`);
     }
   }
   return lines.join("\n");

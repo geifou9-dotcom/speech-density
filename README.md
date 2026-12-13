@@ -2,9 +2,9 @@
 
 会议里有多少独立事实、具体建议和换了说法的重复内容？声析在本机转写、区分说话人，逐段标出新要点，点击重复旁的时间即可回听原句。
 
-**v0.2** 新增中文语义密度分析。使用大模型离线标注，训练两个小型分类器。日常分析只需要本机 CPU，无需运行大模型。可随时切回 v0.1 的表达密度评分。
+**v0.3** 会区分“建议上线”“决定上线”和“已经上线”，把同义复述指回原句。离线训练使用 38 个场景的 10,800 条合成发言、两款语言模型的全量交叉标注和第三款模型的抽样判断。日常分析只需本机 CPU。
 
-[快速开始](#快速开始) · [语义评分与训练](docs/semantics.md) · [大模型自动标注](docs/annotate.md) · [语音模型与许可](docs/audio.md) · [命令行与定时任务](docs/cli.md)
+[快速开始](#快速开始) · [语义评分与训练](docs/semantics.md) · [合成语料与交叉标注](docs/corpus.md) · [语音模型与许可](docs/audio.md) · [命令行与定时任务](docs/cli.md)
 
 ![声析工作台，展示双人波形、分段转写和每位说话人的评分](docs/workbench.png)
 
@@ -26,9 +26,9 @@ python -m speech_density
 
 Windows PowerShell 中将激活命令换为 `.\.venv\Scripts\Activate.ps1`。部分系统需要用 `python3` 创建虚拟环境。
 
-打开 [http://127.0.0.1:3000](http://127.0.0.1:3000)。首次下载约 216 MB 的模型并校验 SHA-256，之后可离线运行。已装 v0.1 的用户更新代码并重新执行 `python -m pip install .` 后，运行 `python -m speech_density.models --semantic-only` 即可补齐约 24 MB 的[语义编码器](docs/encoder.md)。跳过模型下载仍能回放示例、校对文本并查看表达分。
+打开 [http://127.0.0.1:3000](http://127.0.0.1:3000)。首次下载约 216 MB 的模型并校验 SHA-256，之后可离线运行。从 v0.2 升级只需更新代码、重新安装并重启服务。已装 v0.1 的用户更新代码并重新执行 `python -m pip install .` 后，运行 `python -m speech_density.models --semantic-only` 即可补齐约 24 MB 的[语义编码器](docs/encoder.md)。跳过模型下载仍能回放示例、校对文本并查看表达分。
 
-只想试用语义分析时，可以仅安装语义编码器并启动网页，点击「文本试算」，输入中文发言和实际时长。
+只想试用语义分析时，可以仅安装语义编码器并启动网页，点击「文本试算」，输入中文发言和实际时长。也可以直接切换同义复述、建议与决定、数字与单位和因果判断四组示例。
 
 ## 使用方式
 
@@ -50,7 +50,7 @@ python -m speech_density.analyze speech_density/web/demo.mp3 --start 10 --end 30
 
 ## 分数代表什么
 
-**语义密度**按每分钟新增要点和新增分句占比计分。可核查的事实陈述、具体建议或有理由的判断，首次出现各计一个要点。同一会话内跨说话人复述只给首次陈述记分。比如“注册时间从两分钟缩短到了四十秒”和“也就是说，注册从两分钟变成了四十秒”只计一条。点击 [查看公式、重复判定和评测](docs/semantics.md)。
+**语义密度**同时显示每分钟新增要点和加权信息量。首次出现的事实计 1.0，决定或承诺计 1.2，有依据的判断计 1.1，具体建议计 0.8，其他和重复计 0。这组权重是经验设定。复述通常只给第一次陈述记分，两个说话人各自承诺会尽量分开计算。[查看公式、重复判定和评测](docs/semantics.md)。
 
 **表达密度**根据内容语速、内容占比和词组新颖度估算，填充词和近期重复片段会降低得分。[查看公式与示例](docs/scoring.md)。
 
@@ -63,20 +63,19 @@ python -m speech_density.analyze speech_density/web/demo.mp3 --start 10 --end 30
 - 语义密度主要面向中文，表达密度支持中文和英文。事实标签只表示可以核查，系统没有验证真伪。提问、澄清和必要的重复也可能对听众有价值。请勿据此给人定性或考核绩效。
 - Silero VAD 分段，SenseVoiceSmall 转写，CAM++ 特征做会话内在线聚类。每场重新以「说话人 1、2…」编号。多人抢话、相似声线、转写漏掉语气词和数字误识别都会影响评分。
 
-## 用大模型标注，再训练本地语义模型
+## 训练本地语义模型
 
-内置权重已可直接使用。要适配自己的场景，请先获得授权，复核转写并导出 JSON 报告。按[本地教师设置](docs/annotate.md)启动 Qwen3-4B 或其他兼容服务，标注、检查并按会话拆分数据。以下命令展示从一个报告补充训练样本的流程。
+发布包内已带分类权重。想复现实验时，在仓库根目录使用[句对及交叉标注](corpus/mandarin.jsonl)和 670 条多轮种子发言训练。[下载逐句表格](https://raw.githubusercontent.com/geifou9-dotcom/speech-density/v0.3.0/corpus/utterances.tsv)可查看每条发言、每个模型的判断和训练目标。两个任务分别预测分句角色和复述来源，合计使用 11,470 条发言。训练和评测均可在 CPU 上运行。
 
 ```sh
-python -m speech_density.annotate --report report.json --group my-01 --model qwen3-4b-instruct-2507 --retry-invalid -o labels.jsonl
-# 先检查 labels.jsonl 中的分句类别和重复引用，再执行下一条命令
-python -m speech_density.train_semantic examples/semantic.seed.jsonl labels.jsonl --eval examples/semantic.eval.jsonl -o my-semantic.json
-SPEECH_DENSITY_SEMANTIC_MODEL=./my-semantic.json python -m speech_density
+python -m speech_density.train_value -o my-value.json
+python -m speech_density.evaluate examples/semantic.eval.jsonl examples/value.eval.jsonl --model my-value.json
+SPEECH_DENSITY_VALUE_MODEL=./my-value.json python -m speech_density
 ```
 
-默认标注工具只连接本机，远程传输转写须明确开启。训练时无需提供原音。普通运行时只加载本地编码器和约 33 KB 分类权重。
+Qwen3-0.6B 与 Qwen2.5-0.5B-Instruct 各自读取全部 5,400 个句对。Qwen3-4B-Instruct-2507 另读其中有分歧的 144 对。三个模型同属 Qwen，可能有共同偏差。训练把投票与生成意图结合，原始分数和每一票均可核对。[生成器、模型来源与交叉标注](docs/corpus.md) · [给自己的转写做标注](docs/annotate.md)
 
-发布模型使用 430 个合成分句训练。在另外 108 个合成分句上，三分类宏平均 F1 为 0.885，复述定位 F1 为 0.649。复述定位仍有较多误报和漏报。这些指标不代表真实会议的表现。[数据来源、修订记录和复现方法](docs/semantics.md)
+独立的 222 句合成评测中，复述定位 F1 从 v0.2 的 **0.571** 提升至 **0.716**，五类角色宏 F1 为 **0.864**。同一训练配方去掉新教师票后，复述定位 F1 为 0.729，未观察到交叉标注带来稳定增益。结果仅适用于合成文本，不能外推至真实会议。[完整指标、消融对照及限制](docs/semantics.md#评测结果)
 
 ## 自定义表达密度权重（可选）
 
@@ -117,4 +116,4 @@ python scripts/browser_smoke.py
 
 ## 许可证
 
-项目代码采用 [MIT 许可证](LICENSE)。模型单独下载，适用各自的许可条款。转写使用 Alibaba Group 的 SenseVoiceSmall。语义编码使用 BAAI 的 BGE-small-zh-v1.5。详见[语音模型和合成样例](docs/audio.md)、[语义编码器](docs/encoder.md)及[可选教师模型](docs/annotate.md)。
+项目代码、项目生成的合成语料与随包分类器采用 [MIT 许可证](LICENSE)。另行下载的模型适用各自的许可条款。转写使用 Alibaba Group 的 SenseVoiceSmall。语义编码使用 BAAI 的 BGE-small-zh-v1.5。详见[语音模型和合成样例](docs/audio.md)、[语义编码器](docs/encoder.md)及[可选教师模型](docs/annotate.md)。
