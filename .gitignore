@@ -58,3 +58,7 @@ reports/
 !corpus/votes/codex.tsv
 !corpus/adjudicated.jsonl
 !speech_density/context-v1.json
+!examples/public.eval.jsonl
+!examples/reasoning.eval.jsonl
+!examples/reasoning.seed.jsonl
+!speech_density/reasoning-v1.json

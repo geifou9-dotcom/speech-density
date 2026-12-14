@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import encoder, value
+from . import encoder, reasoning, value
 from .clauses import split_units
 from .meaning import KINDS, WINDOW, Unit, clean, duplicate_of, features
 from .review import Correction, ReviewUnavailable, apply_corrections
@@ -67,6 +67,7 @@ def predict(units: list[Unit], weights, history, start=0) -> list[dict]:
 def summarize(items, seconds, eligible, *, weighted=False):
     facts = opinions = repeats = other = 0
     counts = dict.fromkeys(value.ROLES, 0)
+    grounds = dict.fromkeys(("evidence", "reason", "none"), 0)
     for item in items:
         if "role" in item:
             weighted = True
@@ -75,6 +76,8 @@ def summarize(items, seconds, eligible, *, weighted=False):
             continue
         if "role" in item:
             counts[item["role"]] += 1
+            if item["role"] in ("insight", "proposal"):
+                grounds[item.get("support", {}).get("type", "none")] += 1
         if item["kind"] == "fact":
             facts += 1
         elif item["kind"] == "opinion":
@@ -89,7 +92,11 @@ def summarize(items, seconds, eligible, *, weighted=False):
     if weighted:
         points = sum(value.VALUES[role] * count for role, count in counts.items())
         score_rate = 60 * points / seconds if seconds > 0 else 0.0
-        extra = {"value_points_per_minute": round(score_rate, 1), "role_counts": counts}
+        extra = {
+            "value_points_per_minute": round(score_rate, 1),
+            "role_counts": counts,
+            "support_counts": grounds,
+        }
     score = round(65 * min(1, score_rate / 15) + 35 * new / n) if eligible and n else None
     return {
         "facts": facts,
@@ -117,7 +124,7 @@ class SemanticSession:
                 self.weights = load_weights(Path(old))
             else:
                 self.version = value.VERSION
-                self.weights = value.load_weights(Path(current or value.DEFAULT))
+                self.weights = reasoning.load_weights(Path(current or reasoning.DEFAULT))
         self.history = deque(maxlen=WINDOW)
         self.rows = []
         self.next_id = 0
@@ -138,8 +145,9 @@ class SemanticSession:
             original = split_units(turn["text"])
             texts = list(map(clean, original))
             if self.version == value.VERSION:
-                units = value.encode_claims(texts)
-                outputs = value.predict(
+                model = reasoning if isinstance(self.weights, reasoning.Weights) else value
+                units = model.encode_claims(texts)
+                outputs = model.predict(
                     units, self.weights, self.history, self.next_id, speaker=turn.get("speaker")
                 )
             else:

@@ -10,10 +10,10 @@ from pathlib import Path
 
 import numpy as np
 
-from . import encoder
+from . import encoder, value
 from .meaning import WINDOW, clean
 from .train_semantic import read_groups
-from .value import KINDS, ROLES, VERSION, conflict, encode_claims, pair_features, role_features
+from .value import KINDS, ROLES, VERSION
 
 
 def load_corpus(path):
@@ -159,7 +159,16 @@ def targets(row, *, intent_only=False):
     return labels, repeat
 
 
-def fit(rows, seed, *, intent_only=False, labeler=None, positive_weight=1.0, overlap_penalty=1.0):
+def fit(
+    rows,
+    seed,
+    *,
+    design=value,
+    intent_only=False,
+    labeler=None,
+    positive_weight=1.0,
+    overlap_penalty=1.0,
+):
     classes = dict(zip(ROLES, np.eye(len(ROLES))))
     units, role_y, role_w, folds = [], [], [], []
     candidates = []
@@ -170,7 +179,7 @@ def fit(rows, seed, *, intent_only=False, labeler=None, positive_weight=1.0, ove
             factors = (0.075, 0.075, 0.05 if "other" not in row["intent"][:2] else 0.0)
         else:
             soft, repeat, factors = labeler(row)
-        for i, unit in enumerate(encode_claims([clean(t) for t in row["text"]])):
+        for i, unit in enumerate(design.encode_claims([clean(t) for t in row["text"]])):
             units.append(unit)
             folds.append(n % 5)
             role_y.append(soft[i])
@@ -180,7 +189,7 @@ def fit(rows, seed, *, intent_only=False, labeler=None, positive_weight=1.0, ove
 
     for n, group in enumerate(seed.values()):
         start = len(units)
-        units.extend(encode_claims([t for t, _, _ in group]))
+        units.extend(design.encode_claims([t for t, _, _ in group]))
         for _, role, _ in group:
             role_y.append(classes[role])
             role_w.append(1.0)
@@ -199,14 +208,14 @@ def fit(rows, seed, *, intent_only=False, labeler=None, positive_weight=1.0, ove
                     (start + j, start + i, float(same), positive_weight if same else 1.0)
                 )
 
-    role_x = np.asarray([role_features(u) for u in units])
+    role_x = np.asarray([design.role_features(u) for u in units])
     held = _held_roles(role_x, role_y, role_w, folds)
     pair_x, pair_y, pair_w = [], [], []
     for i, j, target, weight in candidates:
         a, b = units[i], units[j]
         sim = float(a.vector @ b.vector)
-        if sim >= 0.55 and not conflict(a, b):
-            pair_x.append(pair_features(a, b, held[i], held[j], sim))
+        if sim >= 0.55 and not design.conflict(a, b):
+            pair_x.append(design.pair_features(a, b, held[i], held[j], sim))
             pair_y.append(target)
             pair_w.append(weight)
     return _ridge(role_x, role_y, role_w), _logistic(
@@ -214,9 +223,9 @@ def fit(rows, seed, *, intent_only=False, labeler=None, positive_weight=1.0, ove
     )
 
 
-def save_weights(path, roles, pairs):
+def save_weights(path, roles, pairs, *, version=VERSION):
     obj = {
-        "version": VERSION,
+        "version": version,
         "encoder": encoder.MODEL_ID,
         "roles": ROLES,
         "role_weights": roles.round(9).tolist(),

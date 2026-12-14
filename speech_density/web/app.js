@@ -1,4 +1,4 @@
-import { metrics, origins, sentences, exportText } from "./semantic.js";
+import { metrics, origins, sentences, exportText, supportHint } from "./semantic.js";
 import { openReview, trainingLine, units } from "./review.js";
 import { decode, analyze, wavURL } from "./transport.js";
 import { icon, paint, time, tint, peaks, draw } from "./visuals.js";
@@ -108,7 +108,12 @@ function showReport(result) {
   const s = current(result.overall),
     speakers = result.speakers.map(current);
   $("#insights").hidden = !(semanticMode && s.semantic);
-  if (s.semantic) $("#insightMetrics").innerHTML = metrics(s.semantic);
+  if (s.semantic) {
+    $("#insightMetrics").innerHTML = metrics(s.semantic);
+    $("#insights .note").textContent = s.semantic.support_counts
+      ? "依据不计分，内容未经核验"
+      : "事实为可核查陈述，未经核验";
+  }
   $("#total").textContent = s.score ?? "—";
   $("#arc").setAttribute("stroke-dasharray", `${s.score ?? 0} 100`);
   $("#level").textContent =
@@ -379,7 +384,7 @@ async function ready() {
 }
 function modelInfo() {
   modal(
-    "模型与隐私 · v0.4",
+    "模型与隐私 · v0.5",
     `<p>${modelsReady ? "已校验语音模型，可使用导入音频与麦克风。" : "样例与文本校对可直接使用。请在服务所在电脑的项目环境中运行以下命令，下载约 216 MB 的语音和语义模型后刷新本页。"}</p>
     ${modelsReady ? "" : "<code>python -m speech_density.models</code>"}
     <p>${semanticReady ? "本机语义模型已就绪，分析时无需调用大模型。" : "未检测到中文语义编码器，当前使用表达密度。运行以下命令下载约 24 MB 后刷新。"}</p>
@@ -400,16 +405,17 @@ $("#help").onclick = $("#aboutTotal").onclick = () => {
     ${
       weighted
         ? `<p>语义密度的 65% 来自每分钟新增要点的权重之和，达到 15 即满分。其余 35% 来自新增要点占全部分句的比例，每个新要点只算一次。</p>
-        <p>每条事实计 1.0，决策或承诺计 1.2，有依据的判断计 1.1，具体建议计 0.8。提问、寒暄等其他内容和重复表述均计 0。各类数量不含重复。</p>
+        <p>每条事实计 1.0，决策或承诺计 1.2，判断计 1.1，具体建议计 0.8。提问、寒暄等其他内容和重复表述均计 0。各类数量不含重复。</p>
+        ${report.overall.semantic.support_counts ? `<p>${supportHint}「2/3」表示去重后的 3 条判断和建议中，有 2 条说明了依据。点击「理由」或「证据」可查看原话并回听所在段落。</p>` : ""}
         <p>分析结束后，点击分句左侧的标签可更改类别或指定复述原句。带勾的标签已人工复核。改动仅保留在本次会话。</p>`
-        : `<p>语义密度按每分钟新增要点（65%，每分钟 15 条封顶）和新增分句占比（35%）计分。事实指可核查的陈述，观点指具体建议或有依据的判断。两者首次出现各算一个要点。</p>`
+        : `<p>语义密度按每分钟新增要点（65%，每分钟 15 条封顶）和新增分句占比（35%）计分。事实指可核查的陈述，观点指具体建议或判断。两者首次出现各算一个要点。</p>`
     }
     <p>最近 128 个分句中已有的内容，跨说话人复述也只计首次。点击重复旁的时间可回听原句。模型可能误判数字、否定和转写错误。</p>
     <p>表达密度沿用原来的算法。${custom ? "已启用自定义回归模型，权重来自本机标注训练。" : "默认按内容语速（65%）、内容占比（25%）和新颖度贡献（10%）估算。语速贡献有上限，填充词和重复表达会降低分数。"}</p>
     <div class="grades">${["S", "A", "B", "C", "D"].map((g, i) => `<div>${grade({ grade: g })}${["90–100", "75–89", "60–74", "40–59", "0–39"][i]}</div>`).join("")}</div>
     <p>一个汉字、英文单词或数字组各算一个单位。时间取实际发言时长，忽略片段间的静音。</p>
     <p>短于 8 秒或不足 20 个单位的样本波动较大。短于 1 秒或不足 4 个单位时暂不评分。点击转写文字可回放，点击笔形图标可校对。</p>
-    <p>分数无法判断事实真伪或观点价值。请结合语境使用。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/semantics.md" target="_blank" rel="noopener noreferrer">查看算法说明</a></p>`,
+    <p>分数无法判断事实真伪或观点价值。请结合语境使用。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/reasoning.md" target="_blank" rel="noopener noreferrer">查看算法说明</a></p>`,
   );
 };
 // A late response must never replace a newer session or apply a cancelled edit.
@@ -570,7 +576,9 @@ function exportReport(selected) {
     $("#confirmLabels").hidden = $("#confirmReview").disabled = !training;
     $("#confirmReview").checked = false;
     $("#formatHelp").textContent = {
-      txt: "按发言顺序列出分段转写、标签和评分。",
+      txt: report.overall.semantic?.support_counts
+        ? "按发言顺序列出分段转写、标签、观点依据和评分。"
+        : "按发言顺序列出分段转写、标签和评分。",
       json: "保留各项指标和分句详情，可用 annotate 命令自动标注。",
       jsonl: "每位说话人一行，供手动填写表达密度分数。",
       semantic: "每场会话一行，仅含随机组号、分句文本、分类和复述引用。",
@@ -844,6 +852,8 @@ const trials = {
     "我建议周五发布新版。我们的建议是星期五上线新版本。我们决定周五发布新版。周五已经发布了新版。",
   number: "咖啡用九十度的水。浸泡需要九十秒。泡一分半就够了。浸泡时间改成两分钟。",
   reasoning: "我们订单减少是因为价格太高。订单下降的原因是定价过高。订单减少是因为广告投放不足。",
+  support:
+    "昨天有四十名乘客没能上车。因此我建议增加班次。公交车晚点是因为道路施工。我建议在车站安装电子屏。",
 };
 $("#tryText").onclick = () => {
   if (!semanticReady) return modelInfo();
@@ -855,6 +865,7 @@ $("#tryText").onclick = () => {
       <button type="button" data-example="decision" aria-pressed="false">建议与决定</button>
       <button type="button" data-example="number" aria-pressed="false">数字与单位</button>
       <button type="button" data-example="reasoning" aria-pressed="false">因果判断</button>
+      ${report.overall.semantic?.support_counts ? '<button type="button" data-example="support" aria-pressed="false">观点依据</button>' : ""}
     </div>
     <label>转写文本<textarea id="trial" rows="3" maxlength="2000" required></textarea></label>
     <label>讲话时长（秒）<input id="trialTime" type="number" min="1" max="3600" step="any" value="15" required></label>

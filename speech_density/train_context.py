@@ -12,7 +12,7 @@ import numpy as np
 from .meaning import clean
 from .train_semantic import read_groups
 from .train_value import fit, load_corpus, load_seed, load_supplement, save_weights
-from .value import ROLES
+from .value import ROLES, VERSION
 
 
 def attach_decisions(rows, path):
@@ -102,8 +102,8 @@ def train(rows, seed):
     return fit(rows, seed, labeler=labels, positive_weight=1.55, overlap_penalty=4.0)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
+def run(argv, trainer, description, *, extra=(), version=VERSION):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument(
         "--root", type=Path, default=Path("."), help="包含 corpus 和 examples 的仓库路径"
     )
@@ -130,14 +130,21 @@ def main(argv=None):
         if args.output.exists():
             raise ValueError("输出已存在，请使用新路径")
         rows, seed = training_data(
-            args.root, args.reviewed, args.holdout, use_audit=not args.no_audit
+            args.root,
+            [*(args.root / name for name in extra), *args.reviewed],
+            args.holdout,
+            use_audit=not args.no_audit,
         )
-        save_weights(args.output, *train(rows, seed))
+        save_weights(args.output, *trainer(rows, seed), version=version)
         print(
             f"{len(rows)} 对短句，{len(seed)} 组多轮对话，共 {2 * len(rows) + sum(map(len, seed.values()))} 句。"
         )
     except (TypeError, ValueError, OSError, RuntimeError) as exc:
         parser.error(str(exc))
+
+
+def main(argv=None):
+    run(argv, train, __doc__)
 
 
 if __name__ == "__main__":

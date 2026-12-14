@@ -3,7 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from speech_density import encoder, semantic, server, value
+from speech_density import encoder, reasoning, semantic, server, value
 from speech_density.report import build_report
 from speech_density.review import Correction
 
@@ -58,7 +58,7 @@ def model(monkeypatch):
     monkeypatch.delenv("SPEECH_DENSITY_SEMANTIC_MODEL", raising=False)
     monkeypatch.delenv("SPEECH_DENSITY_VALUE_MODEL", raising=False)
     monkeypatch.setattr(encoder, "ready", lambda: True)
-    monkeypatch.setattr(value, "load_weights", lambda _: object())
+    monkeypatch.setattr(reasoning, "load_weights", lambda _: object())
     monkeypatch.setattr(value, "encode_claims", lambda texts: texts)
     monkeypatch.setattr(value, "predict", predict)
 

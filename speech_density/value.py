@@ -275,19 +275,23 @@ def pair_features(a, b, role_a, role_b, sim=None):
 @lru_cache(maxsize=4)
 def load_weights(path: Path):
     obj = json.loads(path.read_text(encoding="utf8"))
+    return parse_weights(obj, VERSION, Claim, role_features, pair_features)
+
+
+def parse_weights(obj, version, claim, role_design, pair_design):
     if (
         not isinstance(obj, dict)
-        or obj.get("version") != VERSION
+        or obj.get("version") != version
         or obj.get("encoder") != encoder.MODEL_ID
         or obj.get("roles") != list(ROLES)
     ):
         raise ValueError("信息价值模型版本、编码器或类别不匹配")
     role = np.asarray(obj.get("role_weights"), dtype=float)
     pair = np.asarray(obj.get("pair_weights"), dtype=float)
-    dummy = Claim("", np.zeros(encoder.DIMENSION))
+    dummy = claim("", np.zeros(encoder.DIMENSION))
     if (
-        role.shape != (len(role_features(dummy)), len(ROLES))
-        or pair.shape != pair_features(dummy, dummy, "other", "other").shape
+        role.shape != (len(role_design(dummy)), len(ROLES))
+        or pair.shape != pair_design(dummy, dummy, "other", "other").shape
         or not np.isfinite(role).all()
         or not np.isfinite(pair).all()
     ):
@@ -295,28 +299,49 @@ def load_weights(path: Path):
     return role, pair
 
 
-def predict(units, weights, history, start=0, *, speaker=None):
+def predict(
+    units,
+    weights,
+    history,
+    start=0,
+    *,
+    speaker=None,
+    role_design=role_features,
+    pair_design=pair_features,
+    incompatible_pair=conflict,
+    check_origin=False,
+):
     role_weights, pair_weights = weights
     results = []
     for i, u in enumerate(units, start):
         u.speaker = speaker
-        role = ROLES[int(np.argmax(role_features(u) @ role_weights))]
+        role = ROLES[int(np.argmax(role_design(u) @ role_weights))]
         match, origin = None, role
         best = 0.0
+        original = None
         if role != "other":
             for idx, v, prior in history:
                 if prior == "other":
                     continue
-                if u.key and u.key == v.key and not conflict(u, v):
+                # An intermediary may have omitted the qualifier that separates
+                # two different claims. Keep at most one original per candidate.
+                root = getattr(v, "original", None) if check_origin else None
+                if root is not None and incompatible_pair(u, root):
+                    continue
+                if u.key and u.key == v.key and not incompatible_pair(u, v):
+                    original = root or v
                     match, origin = idx, prior
                     break
                 sim = float(u.vector @ v.vector)
-                if sim < 0.55 or conflict(u, v):
+                if sim < 0.55 or incompatible_pair(u, v):
                     continue
-                score = float(pair_features(u, v, role, prior, sim) @ pair_weights)
+                score = float(pair_design(u, v, role, prior, sim) @ pair_weights)
                 if score > best:
                     best, match, origin = score, idx, prior
+                    original = root or v
             role = origin
+        if check_origin:
+            u.original = original
         history.append((i if match is None else match, u, role))
         results.append(
             {

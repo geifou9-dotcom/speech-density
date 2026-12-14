@@ -49,6 +49,11 @@ def check_semantics(page):
         assert panel.locator(".roleRow span").all_text_contents() == [
             f"{label} {summary['role_counts'][key]}" for key, label in zip(names, labels)
         ]
+        if support := summary.get("support_counts"):
+            total = summary["role_counts"]["insight"] + summary["role_counts"]["proposal"]
+            ratio = f"{support['reason'] + support['evidence']}/{total}" if total else "—"
+            assert panel.locator(".rateRow strong").last.inner_text() == ratio
+            assert f"观点依据 {ratio}" in text
     for turn in report["segments"]:
         for item in turn["semantic"]["items"]:
             unit = page.locator(f"#turns [data-unit='{item['id']}']")
@@ -58,6 +63,41 @@ def check_semantics(page):
             assert f"权重 {weight} · {item['text']}" in text
             if item["duplicate_of"] is not None:
                 assert weight == "0.0" and f"↩ #{item['duplicate_of'] + 1}" in text
+                assert not unit.locator(".support").count()
+
+
+def check_support(page):
+    page.click('[data-example="support"]')
+    sample = page.input_value("#trial")
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.click("#submit")
+    results = page.locator("#textResults")
+    results.locator("button.support").first.wait_for()
+    assert results.locator(".rateRow strong").last.inner_text() == "2/3"
+    assert results.locator(".support").all_text_contents() == ["证据", "理由", "未见依据"]
+    results.locator("button.support").last.click()
+    assert "道路施工" in results.locator(".supportDetail:visible").inner_text()
+    assert results.evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.click("#return")
+    page.set_viewport_size({"width": 1380, "height": 850})
+
+    # Replace a transcript only in this browser session to exercise playback and export.
+    page.locator(".edit").first.click()
+    page.fill("#phrase", sample)
+    page.click("#submit")
+    page.wait_for_selector("dialog", state="hidden")
+    page.locator("#turns button.support").first.click()
+    quote = page.locator("#turns .supportDetail:visible")
+    assert "四十名乘客" in quote.inner_text()
+    quote.locator("button").click()
+    page.wait_for_selector(".turn.active")
+    assert page.locator("#audio").evaluate("a => a.currentTime") < 4
+    page.click("#play")
+    text = download(page, "txt")
+    assert "观点依据 · 证据 #1" in text and "“道路施工”" in text
+    assert "观点依据 · 未见依据" in text and "不影响评分" in text
+    page.click("#reset")
+    page.wait_for_selector("#reset", state="hidden")
 
 
 def check_review(page):
@@ -157,7 +197,10 @@ def check_ui(page):
         ]
         page.fill("#trialTime", "35")
         assert not page.locator("#textResults .unit").count()
-    page.click("#return")
+    if page.locator('[data-example="support"]').count():
+        check_support(page)
+    else:
+        page.click("#return")
     page.click("#lexicalMode")
     assert page.locator(".unit").count() == 0
     page.click("#meaningMode")

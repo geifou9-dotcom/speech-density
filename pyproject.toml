@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "speech-density"
-version = "0.4.0"
+version = "0.5.0"
 description = "Local, speaker-aware speech information density analyzer"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -33,7 +33,7 @@ Repository = "https://github.com/geifou9-dotcom/speech-density"
 packages = ["speech_density"]
 
 [tool.setuptools.package-data]
-speech_density = ["semantic-v1.json", "semantic-v2.json", "context-v1.json", "web/*.js", "web/*.html", "web/*.css", "web/*.svg", "web/demo.json", "web/demo.mp3"]
+speech_density = ["semantic-v1.json", "semantic-v2.json", "context-v1.json", "reasoning-v1.json", "web/*.js", "web/*.html", "web/*.css", "web/*.svg", "web/demo.json", "web/demo.mp3"]
 
 [tool.ruff]
 line-length = 100

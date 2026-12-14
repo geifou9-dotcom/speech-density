@@ -3,19 +3,25 @@ import { icon, time } from "./visuals.js";
 export const roles = {
   evidence: ["事实", "可核查的陈述，未核验真假"],
   action: ["决策/承诺", "已确定的决定或明确的行动承诺"],
-  insight: ["判断", "有依据的判断或因果解释"],
+  insight: ["判断", "对现象的判断或因果解释"],
   proposal: ["建议", "具体建议或方案"],
   other: ["其他", "提问、填充词或缺少具体内容"],
 };
 const categories = {
   ...roles,
   fact: roles.evidence,
-  opinion: ["观点", "具体建议或有理由的判断"],
+  opinion: ["观点", "具体建议或判断"],
 };
 const category = (item) => categories[item.role ?? item.kind] ?? roles.other;
 const weighted = (s) => s?.role_counts && Number.isFinite(s.value_points_per_minute);
 const counts = (s) =>
   Object.entries(roles).map(([key, [name, hint]]) => [name, Number(s.role_counts[key] ?? 0), hint]);
+const supportLabels = { reason: "理由", evidence: "证据", none: "未见依据" };
+const supportRatio = ({ reason, evidence, none }) => {
+  const found = reason + evidence;
+  return found + none ? `${found}/${found + none}` : "—";
+};
+export const supportHint = "观点依据只提示原话中明确说出的理由或证据，不核验真伪，不影响评分。";
 
 export function metrics(s) {
   const rate = ["新增 / 分钟", s.points_per_minute.toFixed(1), "每分钟首次出现的要点数"];
@@ -25,9 +31,17 @@ export function metrics(s) {
     : [
         rate,
         ["独立事实", s.facts, "可核查的陈述"],
-        ["有效观点", s.opinions, "具体建议或有依据的判断"],
+        ["有效观点", s.opinions, "具体建议或判断"],
         repeats,
       ];
+  if (s.support_counts) {
+    const { reason, evidence, none } = s.support_counts;
+    values.push([
+      "观点依据",
+      supportRatio(s.support_counts),
+      `附有依据的观点数 / 不重复的判断和建议总数。理由 ${reason} · 证据 ${evidence} · 未见依据 ${none}`,
+    ]);
+  }
   const row = values
     .map(
       ([name, value, hint]) =>
@@ -53,6 +67,40 @@ export function origins(report) {
 }
 
 const sourceLabel = (source) => `说话人 ${source.speaker} · ${time(source.start)}`;
+
+function showSupport(line, item, sources, jump) {
+  const { type, source_id: id, quote } = item.support;
+  const source = sources.get(id);
+  const marker = document.createElement(source ? "button" : "span");
+  marker.className = "bare support";
+  marker.textContent = supportLabels[type];
+  marker.title = supportHint;
+  line.append(marker);
+  if (!source) return;
+  marker.type = "button";
+  marker.setAttribute("aria-expanded", "false");
+  const arrow = document.createElement("i");
+  arrow.innerHTML = icon("down");
+  marker.append(arrow);
+  const detail = document.createElement("div");
+  detail.className = "supportDetail";
+  detail.hidden = true;
+  const link = document.createElement(jump ? "button" : "span");
+  const position = id === item.id ? "本句" : `第 ${id + 1} 句`;
+  link.className = "bare";
+  link.textContent = jump ? `回听${position} · ${time(source.start)}` : position;
+  if (jump) {
+    link.title = "从依据所在段落开始回听";
+    link.onclick = () => jump(source, id);
+  }
+  detail.append(`“${quote}”`, link);
+  line.append(detail);
+  marker.onclick = () => {
+    detail.hidden = !detail.hidden;
+    marker.setAttribute("aria-expanded", String(!detail.hidden));
+    if (!detail.hidden) detail.scrollIntoView({ block: "nearest" });
+  };
+}
 
 export function sentences(items, sources, seek, jump, review) {
   const nodes = document.createDocumentFragment();
@@ -99,7 +147,7 @@ export function sentences(items, sources, seek, jump, review) {
         ref.onclick = () => jump(previous, item.duplicate_of);
       }
       line.append(ref);
-    }
+    } else if (item.support) showSupport(line, item, sources, jump);
     if (Number.isFinite(item.value_weight)) {
       const value = document.createElement("span");
       value.className = "valueWeight";
@@ -128,7 +176,11 @@ export function exportText(report, title, duration, offset, mode) {
           .map(([name, value]) => name + " " + value)
           .join(" · ")
       : "事实 " + s.facts + " · 观点 " + s.opinions;
-    return ` · 每分钟新增 ${s.points_per_minute.toFixed(1)} · ${detail} · 重复 ${s.repeats}`;
+    const c = s.support_counts;
+    const support = c
+      ? ` · 观点依据 ${supportRatio(c)}（理由 ${c.reason} · 证据 ${c.evidence} · 未见依据 ${c.none}）`
+      : "";
+    return ` · 每分钟新增 ${s.points_per_minute.toFixed(1)} · ${detail} · 重复 ${s.repeats}${support}`;
   };
   const lines = [
     title,
@@ -147,6 +199,7 @@ export function exportText(report, title, duration, offset, mode) {
   if (report.semantic_version) lines.push("事实标签表示可核查的陈述，内容未经事实核验。");
   if (weighted(report.overall.semantic))
     lines.push("各类数量不含重复。权重为模型的评分规则，重复和其他不增加权重。");
+  if (report.overall.semantic?.support_counts) lines.push(supportHint);
   const sources = origins(report);
   for (const t of report.segments) {
     lines.push(
@@ -162,6 +215,12 @@ export function exportText(report, title, duration, offset, mode) {
         : name;
       const weight = Number.isFinite(u.value_weight) ? " · 权重 " + u.value_weight.toFixed(1) : "";
       lines.push(`#${u.id + 1} ${label}${u.reviewed ? "（已复核）" : ""}${weight} · ${u.text}`);
+      if (!original && u.support) {
+        const { type, source_id: id, quote } = u.support;
+        const source = sources.get(id);
+        const ref = source ? ` #${id + 1} · ${sourceLabel(source)} · “${quote}”` : "";
+        lines.push(`  观点依据 · ${supportLabels[type]}${ref}`);
+      }
     }
   }
   return lines.join("\n");
