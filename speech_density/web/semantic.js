@@ -21,7 +21,7 @@ const supportRatio = ({ reason, evidence, none }) => {
   const found = reason + evidence;
   return found + none ? `${found}/${found + none}` : "—";
 };
-export const supportHint = "观点依据只提示原话中明确说出的理由或证据，不核验真伪，不影响评分。";
+export const supportHint = "观点依据是实验性提示，可能漏掉或错引原话。「未见依据」仅表示系统没有找到。提示不影响评分，内容未经核验。";
 
 export function metrics(s) {
   const rate = ["新增 / 分钟", s.points_per_minute.toFixed(1), "每分钟首次出现的要点数"];
@@ -39,7 +39,7 @@ export function metrics(s) {
     values.push([
       "观点依据",
       supportRatio(s.support_counts),
-      `附有依据的观点数 / 不重复的判断和建议总数。理由 ${reason} · 证据 ${evidence} · 未见依据 ${none}`,
+      `系统找到依据的观点数 / 不重复的判断和建议总数。理由 ${reason} · 证据 ${evidence} · 未见依据 ${none}`,
     ]);
   }
   const row = values

@@ -310,6 +310,7 @@ def predict(
     pair_design=pair_features,
     incompatible_pair=conflict,
     check_origin=False,
+    recap=None,
 ):
     role_weights, pair_weights = weights
     results = []
@@ -319,6 +320,7 @@ def predict(
         match, origin = None, role
         best = 0.0
         original = None
+        anchor = recap(u, history) if recap and role != "other" else None
         if role != "other":
             for idx, v, prior in history:
                 if prior == "other":
@@ -335,6 +337,9 @@ def predict(
                 sim = float(u.vector @ v.vector)
                 if sim < 0.55 or incompatible_pair(u, v):
                     continue
+                if v is anchor and sim >= 0.65:
+                    match, origin, original = idx, prior, root or v
+                    break
                 score = float(pair_design(u, v, role, prior, sim) @ pair_weights)
                 if score > best:
                     best, match, origin = score, idx, prior

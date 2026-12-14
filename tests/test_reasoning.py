@@ -106,9 +106,11 @@ def test_release_schema_and_legacy_coefficients(tmp_path):
 
 def test_training_does_not_include_evaluation(tmp_path):
     extra = EXAMPLES / "reasoning.seed.jsonl"
-    rows, seed = train_context.training_data(ROOT, [extra], sorted(EXAMPLES.glob("*.eval.jsonl")))
-    assert len(rows) == 5400 and len(seed) == 169
-    assert sum(map(len, seed.values())) == 1342
+    rows, seed = train_context.training_data(
+        ROOT, [extra, EXAMPLES / "field.seed.jsonl"], sorted(EXAMPLES.glob("*.eval.jsonl"))
+    )
+    assert len(rows) == 5400 and len(seed) == 192
+    assert sum(map(len, seed.values())) == 1689
     existing = tmp_path / "trained.json"
     existing.write_text("private", encoding="utf8")
     with pytest.raises(SystemExit):
@@ -151,3 +153,53 @@ def test_support_recomputed_after_review_without_changing_previous_reports(monke
     }
     assert report == build_report(turns, session=session)
     assert all("support" not in item for row in session.rows for item in row)
+
+
+def test_short_recap_requires_one_unambiguous_recent_source():
+    detail = claim("这台设备的充电时间是两分钟")
+    short = claim("大概是一百二十秒左右")
+    assert short.recap == "120秒"
+    history = deque([(0, detail, "evidence")])
+    assert reasoning.short_recap(short, history) is detail
+    assert reasoning.short_recap(claim("大概是两分钟吗？"), history) is None
+    assert reasoning.short_recap(claim("至少两分钟"), history) is None
+    assert reasoning.short_recap(claim("烘干时间两分钟"), history) is None
+    history.append((1, claim("排队也要一百二十秒"), "evidence"))
+    assert reasoning.short_recap(short, history) is None
+    for _ in range(4):
+        history.append((2, claim("好的"), "other"))
+    assert reasoning.short_recap(short, history) is None
+
+
+def test_question_and_reply_do_not_merge():
+    question = claim("春季班现在是六十名学生吗？")
+    statement = claim("春季班现在是六十名学生。")
+    assert reasoning.conflict(question, statement)
+
+
+def test_training_and_both_public_evaluations_use_distinct_sessions():
+    import re
+
+    def urls(name):
+        doc = (ROOT / "docs" / name).read_text(encoding="utf8")
+        return re.findall(r"\(https://sayit\.archive\.tw/([^#]+)#s\d+\)", doc)
+
+    train = urls("field-training.md")
+    test = urls("public-corpus.md")
+    assert len(set(train)) == len(set(test)) == 23
+    assert set(train).isdisjoint(test)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "我建议先发出邀请，免得大家临时改行程。",
+        "为避免排队，我建议大家提前网上预约。",
+        "鉴于明天要停电，我建议会议延期。",
+        "我建议先点名，好让领队知道谁到了。",
+    ],
+)
+def test_motivation_is_kept_with_the_proposal(text):
+    from speech_density.clauses import split_units
+
+    assert split_units(text) == [text]

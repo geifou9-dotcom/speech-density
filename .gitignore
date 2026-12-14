@@ -62,3 +62,8 @@ reports/
 !examples/reasoning.eval.jsonl
 !examples/reasoning.seed.jsonl
 !speech_density/reasoning-v1.json
+!examples/field.seed.jsonl
+!examples/field.eval.jsonl
+!examples/grounds.eval.jsonl
+!docs/results/v0.5-first.json
+!docs/results/v0.5.json

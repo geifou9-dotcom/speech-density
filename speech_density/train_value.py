@@ -215,7 +215,9 @@ def fit(
         a, b = units[i], units[j]
         sim = float(a.vector @ b.vector)
         if sim >= 0.55 and not design.conflict(a, b):
-            pair_x.append(design.pair_features(a, b, held[i], held[j], sim))
+            # Inference compares the incoming clause to a past candidate.
+            # Direction matters when an abbreviated recap follows a long turn.
+            pair_x.append(design.pair_features(b, a, held[j], held[i], sim))
             pair_y.append(target)
             pair_w.append(weight)
     return _ridge(role_x, role_y, role_w), _logistic(

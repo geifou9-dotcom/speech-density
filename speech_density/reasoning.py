@@ -6,13 +6,14 @@ import json
 import re
 from decimal import Decimal, localcontext
 from functools import lru_cache
+from itertools import islice
 from pathlib import Path
 from typing import NamedTuple
 
 import numpy as np
 
 from . import encoder, value
-from .meaning import _NUMBER
+from .meaning import _NUMBER, _numeric
 
 # Coefficient schema. The five-role report remains compatible with semantic_version 2.
 VERSION = 3
@@ -54,7 +55,36 @@ _INTERPRET = re.compile(
 )
 _CAUSE = re.compile(r"因为|由于|毕竟|鉴于|考虑到|理由是|原因(?:是|在)|为了|以免|免得|否则")
 _CONDITION = re.compile(r"如果|假如|除非|只要|只有.{1,20}才|要是(?!因为)|前提是|条件是")
+_ASK = re.compile(r"[?？]|请问|想问|能否说明|是不是|有没有|如何|怎么|什么|多少|哪一|吗[,。! ]*$")
+_ASSIGN = re.compile(r"由.{1,12}(?:负责|主办|承办|办理|主政|协办|执行)|负责|分工|委托|将会")
+_ADDITION = re.compile(
+    r"除此之外|另外还|同时还|还(?:要|有|得|需)|而且|并且|以及|也(?:要|有|需|会)|再加"
+)
+# These words frequently surround a concise recap. Keep content words, units,
+# negation and numbers. The unmodified text still goes to the encoder.
+_DISCOURSE = re.compile(
+    r"^(?:(?:嗯+|哦+|对的?|是的|那(?:么|个)?|这个|所以|就是(?:说)?|"
+    r"也就是|等于|大概|差不多|应该是|其实|可能|说真的|我们刚才说的)[,， ]*)+"
+)
+_PARTICLES = re.compile(r"左右$|而已$|[啊呀喔吧嘛啦呢了的]$")
+# A bare amount can summarize a recent result. A lower
+# bound is not an exact amount, even when the same digits were spoken.
+_LIMIT = r"超过|大于|小于|少于|多于|低于|高于|至多|至少|不足|不超过|不到|接近|将近"
+_AMOUNT = re.compile(
+    rf"(?:{_LIMIT})?(?:\d+(?:小数点\d+)?)(?:秒|天|度|元|公斤|米|公里|名|人|户|笔|家|辆|次|件|%|个|份|票)"
+)
+_DATE_DETAIL = re.compile(
+    r"(?:\d{1,2}|[一二两三四五六七八九十]+)月(?:\d{1,2}|[一二两三四五六七八九十]+)[日号]"
+)
 _EXTRA = (
+    _ASK,
+    _ASSIGN,
+    _ADDITION,
+    re.compile(r"[,，、]"),
+    re.compile(r"[,，]$"),
+    re.compile(r"想请|麻烦|请.{1,15}协助|希望|能不能请|能否请|要请|可以让|应由|可否"),
+    re.compile(r"(?:就|就是|还是|那么|这里|那边|这样|部分|的话)"),
+    re.compile(r"(?:认为|觉得|考量|担忧|在意|理解|顾虑|看法|理由|意思|我的想法)"),
     _ACCEPT,
     _OFFER,
     _SUGGEST,
@@ -178,6 +208,18 @@ class Claim(value.Claim):
             self.committed = True
         self.neg |= bool(_FAILED.search(t.replace("有没有", "是否有")))
         self.personal |= self.offer and "我" in text and "我们" not in text and not self.suggest
+        self.ask = bool(_ASK.search(text)) and not self.suggest
+        self.addition = bool(_ADDITION.search(text))
+        self.fragments = len(re.findall(r"[,，][^,，]{3}", text))
+        self.core = _PARTICLES.sub("", _DISCOURSE.sub("", self.key))
+        self.dated = bool(_DATE_DETAIL.search(text))
+        self.amounts = set()
+        self.recap = None
+        if len(self.numbers) == 1 and len(self.key) <= 128:
+            self.amounts = set(_AMOUNT.findall(_NUMBER.sub(_numeric, self.key)))
+            core = re.sub(r"^(?:还?是|约有?|共计?|合计|总共|一共|还有|大约|有)+", "", self.core)
+            if amount := _AMOUNT.fullmatch(_NUMBER.sub(_numeric, core)):
+                self.recap = amount[0]
         self.cues = [bool(cue.search(text)) for cue in _EXTRA]
 
 
@@ -195,6 +237,8 @@ def conflict(a, b):
         value.conflict(a, b)
         or (a.decided and b.suggest and not b.decided)
         or (b.decided and a.suggest and not a.decided)
+        or (a.ask != b.ask and not (a.suggest or b.suggest))
+        or (a.dated != b.dated and bool(a.numbers) and bool(b.numbers))
         or (a.forecast and b.observed)
         or (b.forecast and a.observed)
         or any(x and y and x.isdisjoint(y) for x, y in zip(a.axes, b.axes))
@@ -210,6 +254,10 @@ def pair_features(a, b, role_a, role_b, sim=None):
     x = value.pair_features(a, b, role_a, role_b, sim)
     # The length of a clause should not by itself compensate for weak similarity.
     x[13] *= max(0.0, min(x[0], 1.0))
+    # A short restatement can be contained in a more detailed earlier
+    # assertion. In the reverse direction the extra material may be new.
+    compact = len(a.core) < len(b.core)
+    covered = len(a.bigrams & b.bigrams) / max(1, len(a.bigrams))
     return np.r_[
         x[:-1],
         a.suggest != b.suggest,
@@ -220,8 +268,37 @@ def pair_features(a, b, role_a, role_b, sim=None):
         a.offer != b.offer,
         bool(a.codes) != bool(b.codes),
         a.number_count != b.number_count,
+        a.addition and not b.addition,
+        a.fragments > b.fragments,
+        min(max(len(a.core), len(b.core)), 48) / 48,
+        compact and len(b.core) >= len(a.core) * 1.5,
+        covered if compact else 0,
+        len(a.core) >= 4 and a.core in b.core,
+        bool(a.numbers) and bool(b.numbers) and a.numbers != b.numbers,
+        bool(a.numbers) and a.numbers == b.numbers and compact and len(a.core) <= 8,
         1.0,
     ]
+
+
+def short_recap(current, history):
+    """A brief numerical recap may omit a subject. Require one recent source."""
+    if current.recap is None or current.ask or current.suggest:
+        return None
+    candidate = None
+    for _, prior, role in islice(reversed(history), 4):
+        if role == "other" or not prior.numbers:
+            continue
+        if (
+            prior.ask
+            or prior.suggest
+            or prior.conditional
+            or prior.trend
+            or current.recap not in prior.amounts
+            or candidate is not None
+        ):
+            return None
+        candidate = prior
+    return candidate
 
 
 def predict(units, weights, history, start=0, *, speaker=None):
@@ -235,4 +312,5 @@ def predict(units, weights, history, start=0, *, speaker=None):
         pair_design=pair_features,
         incompatible_pair=conflict,
         check_origin=True,
+        recap=short_recap,
     )

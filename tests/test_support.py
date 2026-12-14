@@ -176,3 +176,112 @@ def test_preserve_shape_and_skip_legacy_repeats_and_non_claims():
     copied = enrich(rows, [TURN, TURN])
     assert copied == rows
     assert copied[1][0] is not legacy
+
+
+@pytest.mark.parametrize(
+    "text, quote",
+    [
+        ("为了减少回声，我建议加块吸音板。", "减少回声"),
+        ("为避免认错人，请把名牌别在外套上。", "认错人"),
+        ("要想让电池坚持两天，最好调低亮度。", "让电池坚持两天"),
+        ("先保存进度吧，免得断电后要重来。", "断电后要重来"),
+        ("我建议先把脚本发过去，好让演员提前准备。", "演员提前准备"),
+        ("我建议带上备用钥匙，否则没人能开门。", "没人能开门"),
+        ("我认为画面模糊跟镜头积灰有关。", "镜头积灰"),
+        ("之所以选这个接口，主要是维护成本低。", "维护成本低"),
+        ("室内太干，木头容易开裂。", "室内太干"),
+        ("排气孔被堵住了，难怪屋里这么闷。", "排气孔被堵住了"),
+        ("进水管装反了，水箱才会灌不满。", "进水管装反了"),
+        ("原件先别扔，之后还得交给财务。", "之后还得交给财务"),
+        ("可能是因为两个团队没有沟通。", "两个团队没有沟通"),
+    ],
+)
+def test_purpose_cause_and_consequences(text, quote):
+    link = enrich([[unit(text)]], [TURN])[0][0]["support"]
+    assert link == {"type": "reason", "quote": quote, "source_id": 10}
+
+
+@pytest.mark.parametrize(
+    "text, quote",
+    [
+        ("我建议取消弹窗，刚才操作时它挡住了确认按钮。", "刚才操作时它挡住了确认按钮"),
+        ("这块布缩水太多，量过之后短了12厘米。", "量过之后短了12厘米"),
+        ("我们测了三回，我认为是接触不良。", "我们测了三回"),
+        ("我建议修补围栏，现场抽查的十处接缝全都松了。", "现场抽查的十处接缝全都松了"),
+    ],
+)
+def test_measurement_in_the_same_utterance(text, quote):
+    link = enrich([[unit(text)]], [TURN])[0][0]["support"]
+    assert link == {"type": "evidence", "quote": quote, "source_id": 10}
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        "这么看，我们得再招一位客服。",
+        "这足以说明客服目前太忙了。",
+        "看来夜里也得安排人接电话。",
+        "由此可知电话接通率偏低。",
+    ],
+)
+def test_spoken_inference_points_to_previous_observation(claim):
+    evidence = unit("抽查的二十通电话里有一半无人接听。", "evidence", 9)
+    link = enrich([[evidence, unit(claim, "insight")]], [TURN])[0][1]["support"]
+    assert link == {"type": "evidence", "quote": evidence["text"][:-1], "source_id": 9}
+
+
+@pytest.mark.parametrize(
+    "source, quote",
+    [
+        ("你看，刚才浇水的时候水都流到桌子上了。", "刚才浇水的时候水都流到桌子上了"),
+        ("理由很简单，我亲眼看到水从裂缝漏出来了。", "我亲眼看到水从裂缝漏出来了"),
+        ("我拿纸巾擦了一下，纸巾立刻就湿了。", "我拿纸巾擦了一下，纸巾立刻就湿了"),
+        ("刚刚测了一下，底部湿度超过了80%。", "刚刚测了一下，底部湿度超过了80%"),
+    ],
+)
+def test_direct_demonstration_in_the_following_turn(source, quote):
+    rows = [[unit("我建议把花盆换掉。")], [unit(source, "evidence", 11)]]
+    link = enrich(rows, [TURN, {**TURN, "start": 4, "end": 8}])[0][0]["support"]
+    assert link == {"type": "evidence", "quote": quote, "source_id": 11}
+
+
+def test_an_explicit_example_supersedes_an_abstract_reason():
+    claim = unit("我建议统一插头，因为现有接口不通用。")
+    example = unit("比如上周采购的电源线就插不上。", "evidence", 11)
+    link = enrich([[claim, example]], [TURN])[0][0]["support"]
+    assert link == {"type": "evidence", "source_id": 11, "quote": "上周采购的电源线就插不上"}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "我建议拆成两批，每批12人。",
+        "我建议做一次演示，演示时间控制在五分钟内。",
+        "我建议在12:30开场。",
+        "我不认为噪声和电源有关。",
+        "我不是为了讨好别人。",
+        "要是今天开会，明天才能定稿。",
+        "如果明天有空，我建议安排30人参加。",
+        "为了你好，我觉得还是算了吧。",
+        "因为昨晚下雨，路上有积水。",
+        "你看，大家都说了什么？",
+    ],
+)
+def test_conditions_specifications_and_denials_do_not_supply_grounds(text):
+    assert enrich([[unit(text)]], [TURN])[0][0]["support"] == NONE
+
+
+@pytest.mark.parametrize(
+    "text, role",
+    [
+        ("报告显示公司净利润增加了8%。", "evidence"),
+        ("新型号的电机有点重，我量过了，整整20公斤。", "insight"),
+        ("明天我准备测一下现场的噪声。", "evidence"),
+        ("你看，大家好像都这么想。", "insight"),
+        ("比如明天可以改成线上会议。", "insight"),
+        ("现场检查了三处裂缝。", "action"),
+    ],
+)
+def test_unrelated_following_statement_is_not_a_demonstration(text, role):
+    rows = [[unit("我建议延长售票时间。"), unit(text, role, 11)]]
+    assert enrich(rows, [TURN])[0][0]["support"] == NONE

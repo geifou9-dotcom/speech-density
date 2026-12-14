@@ -12,7 +12,13 @@ def train(rows, seed):
 
 
 def main(argv=None):
-    run(argv, train, __doc__, extra=("examples/reasoning.seed.jsonl",), version=reasoning.VERSION)
+    run(
+        argv,
+        train,
+        __doc__,
+        extra=("examples/reasoning.seed.jsonl", "examples/field.seed.jsonl"),
+        version=reasoning.VERSION,
+    )
 
 
 if __name__ == "__main__":
