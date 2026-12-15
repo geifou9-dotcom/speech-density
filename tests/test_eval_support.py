@@ -119,6 +119,7 @@ def test_evaluator_version_names(monkeypatch, capsys):
         "v0.3",
         "v0.4",
         "v0.5",
+        "v0.6",
     ]
     evaluate.main(["test.jsonl", "--model", str(value.DEFAULT)])
     assert list(json.loads(capsys.readouterr().out)["test.jsonl"])[-1] == "custom"

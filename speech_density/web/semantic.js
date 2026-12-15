@@ -17,6 +17,17 @@ const weighted = (s) => s?.role_counts && Number.isFinite(s.value_points_per_min
 const counts = (s) =>
   Object.entries(roles).map(([key, [name, hint]]) => [name, Number(s.role_counts[key] ?? 0), hint]);
 const supportLabels = { reason: "理由", evidence: "证据", none: "未见依据" };
+const supportMethods = {
+  explicit: "明确表达因果、目的或举例",
+  observation: "观察或实测",
+  inferred: "据语境推断",
+};
+const matchMethods = {
+  exact: "原话重复",
+  recap: "简短数量复述",
+  semantic: "语义相近",
+  reviewed: "人工指定原句",
+};
 const supportRatio = ({ reason, evidence, none }) => {
   const found = reason + evidence;
   return found + none ? `${found}/${found + none}` : "—";
@@ -69,12 +80,13 @@ export function origins(report) {
 const sourceLabel = (source) => `说话人 ${source.speaker} · ${time(source.start)}`;
 
 function showSupport(line, item, sources, jump) {
-  const { type, source_id: id, quote } = item.support;
+  const { type, source_id: id, quote, method } = item.support;
+  const clue = supportMethods[method];
   const source = sources.get(id);
   const marker = document.createElement(source ? "button" : "span");
   marker.className = "bare support";
   marker.textContent = supportLabels[type];
-  marker.title = supportHint;
+  marker.title = clue ? `${clue}。${supportHint}` : supportHint;
   line.append(marker);
   if (!source) return;
   marker.type = "button";
@@ -88,11 +100,14 @@ function showSupport(line, item, sources, jump) {
   const link = document.createElement(jump ? "button" : "span");
   const position = id === item.id ? "本句" : `第 ${id + 1} 句`;
   link.className = "bare";
-  link.textContent = jump ? `回听${position} · ${time(source.start)}` : position;
+  link.textContent = jump ? `回听${position} · ${sourceLabel(source)}` : position;
   if (jump) {
     link.title = "从依据所在段落开始回听";
-    link.onclick = () => jump(source, id);
+    link.onclick = () => jump(source, sources.get(item.id));
   }
+  const note = document.createElement("small");
+  note.textContent = clue ? `实验性提示 · ${clue}` : "实验性提示";
+  detail.append(note);
   detail.append(`“${quote}”`, link);
   line.append(detail);
   marker.onclick = () => {
@@ -102,7 +117,7 @@ function showSupport(line, item, sources, jump) {
   };
 }
 
-export function sentences(items, sources, seek, jump, review) {
+export function sentences(items, sources, { seek, jump, review, showOriginal } = {}) {
   const nodes = document.createDocumentFragment();
   for (const item of items) {
     const previous = sources.get(item.duplicate_of);
@@ -135,18 +150,28 @@ export function sentences(items, sources, seek, jump, review) {
     }
     line.append(tag, text);
     if (previous) {
+      const clue = matchMethods[item.match_method];
+      if (clue) tag.title += " · " + clue;
       const ref = document.createElement(jump ? "button" : "span");
       ref.className = "bare reference";
       const position = jump ? sourceLabel(previous) : "第 " + (item.duplicate_of + 1) + " 句";
-      ref.title = `原句 · ${position} · ${previous.text}`;
+      ref.title = (clue ? clue + " · " : "") + `原句 · ${position} · ${previous.text}`;
       const arrow = document.createElement("i");
       arrow.innerHTML = icon("reply");
       ref.append(arrow, position);
       if (jump) {
-        ref.setAttribute("aria-label", "回听原句，" + position);
-        ref.onclick = () => jump(previous, item.duplicate_of);
+        ref.setAttribute("aria-label", "回听原句，" + position + (clue ? "，" + clue : ""));
+        ref.onclick = () => jump(previous, sources.get(item.id));
       }
       line.append(ref);
+      if (showOriginal) {
+        const quote = document.createElement("div");
+        quote.className = "originalQuote";
+        const note = document.createElement("small");
+        note.textContent = "首次陈述" + (clue ? " · " + clue : "");
+        quote.append(note, `“${previous.text}”`);
+        line.append(quote);
+      }
     } else if (item.support) showSupport(line, item, sources, jump);
     if (Number.isFinite(item.value_weight)) {
       const value = document.createElement("span");
@@ -214,12 +239,15 @@ export function exportText(report, title, duration, offset, mode) {
         ? `重复（${name}） ↩ #${u.duplicate_of + 1} · ${sourceLabel(original)}`
         : name;
       const weight = Number.isFinite(u.value_weight) ? " · 权重 " + u.value_weight.toFixed(1) : "";
-      lines.push(`#${u.id + 1} ${label}${u.reviewed ? "（已复核）" : ""}${weight} · ${u.text}`);
+      const match = original && matchMethods[u.match_method];
+      const clue = match ? " · " + match : "";
+      lines.push(`#${u.id + 1} ${label}${clue}${u.reviewed ? "（已复核）" : ""}${weight} · ${u.text}`);
       if (!original && u.support) {
-        const { type, source_id: id, quote } = u.support;
+        const { type, source_id: id, quote, method } = u.support;
         const source = sources.get(id);
         const ref = source ? ` #${id + 1} · ${sourceLabel(source)} · “${quote}”` : "";
-        lines.push(`  观点依据 · ${supportLabels[type]}${ref}`);
+        const clue = supportMethods[method];
+        lines.push(`  观点依据 · ${supportLabels[type]}${ref}${clue ? " · " + clue : ""}`);
       }
     }
   }

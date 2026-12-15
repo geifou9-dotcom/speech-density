@@ -225,7 +225,7 @@ def fit(
     )
 
 
-def save_weights(path, roles, pairs, *, version=VERSION):
+def save_weights(path, roles, pairs, conversation=None, *, version=VERSION):
     obj = {
         "version": version,
         "encoder": encoder.MODEL_ID,
@@ -233,6 +233,8 @@ def save_weights(path, roles, pairs, *, version=VERSION):
         "role_weights": roles.round(9).tolist(),
         "pair_weights": pairs.round(9).tolist(),
     }
+    if conversation is not None:
+        obj["conversation_weights"] = conversation.round(9).tolist()
     with open(
         path, "x", encoding="utf8", opener=lambda p, flags: os.open(p, flags, 0o600)
     ) as stream:

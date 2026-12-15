@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import encoder, reasoning, value
+from . import candidates, encoder, meeting, reasoning, value
 from .clauses import split_units
 from .meaning import KINDS, WINDOW, Unit, clean, duplicate_of, features
 from .review import Correction, ReviewUnavailable, apply_corrections
@@ -124,8 +124,13 @@ class SemanticSession:
                 self.weights = load_weights(Path(old))
             else:
                 self.version = value.VERSION
-                self.weights = reasoning.load_weights(Path(current or reasoning.DEFAULT))
+                self.weights = meeting.load_weights(Path(current or meeting.DEFAULT))
+        if os.getenv("SPEECH_DENSITY_NLI") == "1":
+            if not isinstance(self.weights, meeting.Weights):
+                raise ValueError("本地蕴含复核需要先安装中文编码器并使用 v0.6 权重")
+            self.weights = meeting.with_entailment(self.weights)
         self.history = deque(maxlen=WINDOW)
+        self.candidate_history = deque(maxlen=WINDOW)
         self.rows = []
         self.next_id = 0
 
@@ -145,11 +150,16 @@ class SemanticSession:
             original = split_units(turn["text"])
             texts = list(map(clean, original))
             if self.version == value.VERSION:
-                model = reasoning if isinstance(self.weights, reasoning.Weights) else value
+                if isinstance(self.weights, meeting.Weights):
+                    model = meeting
+                else:
+                    model = reasoning if isinstance(self.weights, reasoning.Weights) else value
                 units = model.encode_claims(texts)
                 outputs = model.predict(
                     units, self.weights, self.history, self.next_id, speaker=turn.get("speaker")
                 )
+                if model is meeting:
+                    candidates.suggest(self.candidate_history, units, outputs)
             else:
                 units = [Unit(t, v) for t, v in zip(texts, encoder.encode(texts))]
                 outputs = predict(units, self.weights, self.history, self.next_id)

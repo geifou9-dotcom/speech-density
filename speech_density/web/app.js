@@ -28,12 +28,14 @@ function startGroup() {
 }
 let preferSemantic = true,
   semanticReady = false,
-  semanticMode = false;
+  semanticMode = false,
+  scope = "all";
 let busy = false,
   scheduled,
   controller,
   active = -1,
   modelsReady,
+  entailment,
   custom;
 const progress = () => (busy ? duration : audio.currentTime);
 const percent = (number) => (number * 100).toFixed(1) + "%";
@@ -159,12 +161,62 @@ function showReport(result) {
   updateWave();
 }
 
+// Source links refer to the full transcript, even when the row is filtered out.
+function jumpToSource(source, from) {
+  const speaker = $("#filter").value;
+  const previousScope = scope;
+  const unit = (id) => $(`#turns [data-unit="${id}"]`);
+  const filtered = !unit(source.id);
+  if (filtered) {
+    if (speaker !== String(source.speaker)) $("#filter").value = "";
+    scope = "all";
+    renderTurns();
+  }
+  const original = unit(source.id);
+  if (!original) return;
+  if (from.id !== source.id) {
+    $("#backToMatch")?.remove();
+    const back = document.createElement("button");
+    back.id = "backToMatch";
+    back.className = "bare";
+    back.title = "暂停回听并返回之前的段落和筛选";
+    back.innerHTML = bareIcon("reply");
+    back.append(`返回第 ${from.id + 1} 句`);
+    original.before(back);
+    back.focus({ preventScroll: true });
+    back.onclick = () => {
+      audio.pause();
+      seek(from.start);
+      back.remove();
+      if (filtered) {
+        $("#filter").value = speaker;
+        scope = previousScope;
+        renderTurns();
+      }
+      const row = unit(from.id);
+      const link = row.querySelector(".reference, .support");
+      if (link.getAttribute("aria-expanded") === "false") link.click();
+      link.focus({ preventScroll: true });
+      row.scrollIntoView({ block: "center" });
+    };
+  }
+  playFrom(source.start);
+  original.scrollIntoView({ block: "center" });
+  original.animate([{ background: "#fff0bc" }, { background: "transparent" }], {
+    duration: 2200,
+  });
+}
+
 function renderTurns() {
   const turns = $("#turns"),
     selection = Number($("#filter").value);
   const follow = busy && turns.scrollHeight - turns.clientHeight - turns.scrollTop < 60;
   const list = document.createDocumentFragment();
   const sources = origins(report);
+  const counts = { all: 0, repeat: 0, support: 0 };
+  const hasSupport = !!report.overall.semantic?.support_counts;
+  $("#scope").hidden = !semanticMode || !sources.size;
+  if ($("#scope").hidden || (!hasSupport && scope === "support")) scope = "all";
   const reviewable = semanticMode && !busy && report.semantic_version >= 2 && sources.size > 0;
   $("#reviewTools").hidden = !reviewable;
   if (reviewable) {
@@ -175,6 +227,15 @@ function renderTurns() {
   for (const [i, turn] of report.segments.entries()) {
     const t = current(turn);
     if (selection && selection !== t.speaker) continue;
+    const items = [];
+    for (const u of semanticMode ? t.semantic?.items ?? [] : []) {
+      counts.all++;
+      const type =
+        u.duplicate_of != null ? "repeat" : u.support?.source_id != null ? "support" : null;
+      if (type) counts[type]++;
+      if (scope === "all" || scope === type) items.push(u);
+    }
+    if (scope !== "all" && !items.length) continue;
     const item = document.createElement("article");
     item.className = "turn";
     item.dataset.id = i;
@@ -188,26 +249,14 @@ function renderTurns() {
       </div>
       <button class="bare phrase" title="从此处播放"></button>`;
     const phrase = item.querySelector(".phrase");
-    if (semanticMode && t.semantic.items.length) {
+    if (items.length) {
       phrase.replaceWith(
-        sentences(
-          t.semantic.items,
-          sources,
-          () => playFrom(t.start),
-          (ref, id) => {
-            if ($("#filter").value) {
-              $("#filter").value = "";
-              renderTurns();
-            }
-            const original = document.querySelector('#turns [data-unit="' + id + '"]');
-            original?.scrollIntoView({ block: "nearest" });
-            original?.animate([{ background: "#fff0bc" }, { background: "transparent" }], {
-              duration: 2200,
-            });
-            playFrom(ref.start);
-          },
-          reviewable ? review : null,
-        ),
+        sentences(items, sources, {
+          seek: () => playFrom(t.start),
+          jump: jumpToSource,
+          review: reviewable ? review : null,
+          showOriginal: scope === "repeat",
+        }),
       );
     } else {
       phrase.textContent = t.text;
@@ -216,13 +265,31 @@ function renderTurns() {
     item.querySelector(".edit").onclick = () => edit(i);
     list.append(item);
   }
+  for (const button of document.querySelectorAll("#scope button")) {
+    const key = button.dataset.scope;
+    button.hidden = key === "support" && !hasSupport;
+    button.setAttribute("aria-pressed", key === scope);
+    button.querySelector("span").textContent = counts[key] + "句";
+  }
   $("#count").textContent = list.childElementCount;
   if (!list.childElementCount) {
     const p = document.createElement("p");
     p.className = "empty";
-    p.textContent = busy
-      ? "识别后将在这里显示转写和评分…"
-      : "没有识别到可用的发言，请检查音量或重新选段。";
+    if (scope !== "all") {
+      p.setAttribute("role", "status");
+      const subject = selection ? label(selection) + " 的发言" : "本场发言";
+      const missing = scope === "repeat" ? "复述" : "观点依据";
+      p.textContent = `未在${subject}中找到${missing}。`;
+      const all = document.createElement("button");
+      all.className = "bare";
+      all.textContent = "查看全部分句";
+      all.onclick = () => setScope("all");
+      p.append(all);
+    } else {
+      p.textContent = busy
+        ? "识别后将在这里显示转写和评分…"
+        : "没有识别到可用的发言，请检查音量或重新选段。";
+    }
     list.append(p);
   }
   turns.replaceChildren(list);
@@ -230,10 +297,15 @@ function renderTurns() {
   active = -1;
   refreshButtons();
 }
-$("#filter").onchange = () => {
+function setScope(value) {
+  scope = value;
   renderTurns();
+  $("#turns").scrollTop = 0;
   updateWave();
-};
+}
+$("#filter").onchange = () => setScope(scope);
+for (const button of document.querySelectorAll("#scope button"))
+  button.onclick = () => setScope(button.dataset.scope);
 
 function updateWave() {
   const pos = progress();
@@ -250,7 +322,12 @@ function updateWave() {
       row.classList.add("active");
       const container = $("#turns"),
         top = row.getBoundingClientRect().top - container.getBoundingClientRect().top;
-      if (top < 0 || top + row.offsetHeight > container.clientHeight) container.scrollTop += top;
+      // Keep a highlighted source in view when its turn is taller than the transcript.
+      const bottom = top + row.offsetHeight;
+      const height = container.clientHeight;
+      const visible =
+        row.offsetHeight > height ? top < height && bottom > 0 : top >= 0 && bottom <= height;
+      if (!visible) container.scrollTop += top;
     }
   }
 }
@@ -328,6 +405,7 @@ async function example() {
   $("#sessionTitle").textContent = title = "产品周会";
   $("#badge").textContent = "合成示例";
   $("#filter").value = "";
+  scope = "all";
   playback(pcm);
   showReport(result);
   notify();
@@ -376,6 +454,7 @@ async function ready() {
   const state = await json("/api/status");
   modelsReady = state.ready;
   semanticReady = state.semantic;
+  entailment = state.entailment === true;
   custom = state.method === "custom";
   $("#status").classList.toggle("ready", modelsReady);
   $("#status span").textContent =
@@ -384,11 +463,12 @@ async function ready() {
 }
 function modelInfo() {
   modal(
-    "模型与隐私 · v0.5",
+    "模型与隐私 · v0.6",
     `<p>${modelsReady ? "已校验语音模型，可使用导入音频与麦克风。" : "样例与文本校对可直接使用。请在服务所在电脑的项目环境中运行以下命令，下载约 216 MB 的语音和语义模型后刷新本页。"}</p>
     ${modelsReady ? "" : "<code>python -m speech_density.models</code>"}
     <p>${semanticReady ? "本机语义模型已就绪，分析时无需调用大模型。" : "未检测到中文语义编码器，当前使用表达密度。运行以下命令下载约 24 MB 后刷新。"}</p>
     ${semanticReady ? "" : "<code>python -m speech_density.models --semantic-only</code>"}
+    ${entailment ? "<p>已开启本地语义蕴含复核。</p>" : ""}
     <p>Silero 检测语音，CAM++ 提取说话人特征，SenseVoiceSmall 生成转写。编号只在单次会话内有效，重叠发言可能归错人。</p>
     <p>${privacy}</p>`,
   );
@@ -415,7 +495,7 @@ $("#help").onclick = $("#aboutTotal").onclick = () => {
     <div class="grades">${["S", "A", "B", "C", "D"].map((g, i) => `<div>${grade({ grade: g })}${["90–100", "75–89", "60–74", "40–59", "0–39"][i]}</div>`).join("")}</div>
     <p>一个汉字、英文单词或数字组各算一个单位。时间取实际发言时长，忽略片段间的静音。</p>
     <p>短于 8 秒或不足 20 个单位的样本波动较大。短于 1 秒或不足 4 个单位时暂不评分。点击转写文字可回放，点击笔形图标可校对。</p>
-    <p>分数无法判断事实真伪或观点价值。请结合语境使用。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/reasoning.md" target="_blank" rel="noopener noreferrer">查看算法说明</a></p>`,
+    <p>分段转写可按说话人和分句类型筛选。分数和导出始终覆盖全场。分数无法判断事实真伪或观点价值。<a href="https://github.com/geifou9-dotcom/speech-density/blob/main/docs/meeting.md" target="_blank" rel="noopener noreferrer">查看会议分析说明</a></p>`,
   );
 };
 // A late response must never replace a newer session or apply a cancelled edit.
@@ -498,6 +578,7 @@ function edit(index) {
       const result = await recalculate("/api/report", turns);
       if (!result) return false;
       $("#filter").value = "";
+      scope = "all";
       $("#badge").textContent = demo ? "示例已校对" : "已校对";
       demo = false;
       showReport(result);
@@ -847,6 +928,7 @@ ready().catch((e) => notify(e.message));
 example().catch((e) => notify(e.message));
 
 const trials = {
+  meeting: "上周客服收到了三十条投诉。上个星期一共收到30条客户投诉。其中有12条是关于发货的。因此我建议先核查发货记录。",
   paraphrase: "本周新增了三百名用户。换句话说，这周新用户有三百人。我建议先回访这些用户。嗯，挺好的。",
   decision:
     "我建议周五发布新版。我们的建议是星期五上线新版本。我们决定周五发布新版。周五已经发布了新版。",
@@ -862,6 +944,7 @@ $("#tryText").onclick = () => {
     `<p>输入一段中文发言和实际讲话时长。结果仅在此处显示，不改变当前会话。${local ? "" : "文字将交给当前服务器处理，请勿输入敏感信息。"}</p>
     <div class="examples" role="group" aria-label="试算样例">
       <button type="button" data-example="paraphrase" aria-pressed="true">同义复述</button>
+      <button type="button" data-example="meeting" aria-pressed="false">会议复盘</button>
       <button type="button" data-example="decision" aria-pressed="false">建议与决定</button>
       <button type="button" data-example="number" aria-pressed="false">数字与单位</button>
       <button type="button" data-example="reasoning" aria-pressed="false">因果判断</button>

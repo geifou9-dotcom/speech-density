@@ -42,6 +42,20 @@ _SEMANTIC_FILES = {
     ),
 }
 SEMANTIC_ID = f"{_REPO}@{_REVISION}/onnx/model_quantized.onnx"
+_ENTAILMENT_REPO = "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+_ENTAILMENT_REVISION = "8adb042d524ecd5c26d3e3ba0e3fbcf7e2d0864c"
+_ENTAILMENT_BASE = f"https://huggingface.co/{_ENTAILMENT_REPO}/resolve/{_ENTAILMENT_REVISION}"
+_ENTAILMENT_FILES = {
+    "model_quantized.onnx": (
+        "onnx/model_quantized.onnx",
+        "27c39e884c14b03cf46cfc5485971b6db70ff330220d93dfe729c63fde43af0e",
+    ),
+    "tokenizer.json": (
+        "tokenizer.json",
+        "3aca3ce69a0a35aeb144a52c4f1d41c4246b8785f8f398315cc8fb6b24057810",
+    ),
+}
+ENTAILMENT_ID = f"{_ENTAILMENT_REPO}@{_ENTAILMENT_REVISION}/onnx/model_quantized.onnx"
 
 
 def directory() -> Path:
@@ -80,6 +94,15 @@ def semantic_directory() -> Path:
 def semantic_ready() -> bool:
     root = semantic_directory()
     return all(_verified(root / name, sha) for name, (_, sha) in _SEMANTIC_FILES.items())
+
+
+def entailment_directory() -> Path:
+    return directory() / "mDeBERTa-v3-base-mnli-xnli"
+
+
+def entailment_ready() -> bool:
+    root = entailment_directory()
+    return all(_verified(root / name, sha) for name, (_, sha) in _ENTAILMENT_FILES.items())
 
 
 def _download(asset: str, target: Path, sha: str, base: str = _RELEASES) -> None:
@@ -127,11 +150,18 @@ def install() -> None:
         _install_files(tmp, root, _STANDALONE, _RELEASES)
 
 
-def install_semantic() -> None:
-    root = semantic_directory()
+def _install_text_model(root: Path, files: dict[str, tuple[str, str]], base: str) -> None:
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as staging:
-        _install_files(Path(staging), root, _SEMANTIC_FILES, _SEMANTIC_BASE)
+        _install_files(Path(staging), root, files, base)
+
+
+def install_semantic() -> None:
+    _install_text_model(semantic_directory(), _SEMANTIC_FILES, _SEMANTIC_BASE)
+
+
+def install_entailment() -> None:
+    _install_text_model(entailment_directory(), _ENTAILMENT_FILES, _ENTAILMENT_BASE)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -139,12 +169,16 @@ def main(argv: list[str] | None = None) -> None:
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--audio-only", action="store_true", help="仅安装语音模型")
     group.add_argument("--semantic-only", action="store_true", help="仅安装语义模型")
+    group.add_argument("--entailment-only", action="store_true", help="仅安装可选的语义蕴含模型")
     args = parser.parse_args(argv)
     try:
-        if not args.semantic_only:
+        if args.entailment_only:
+            print(f"使用 {_ENTAILMENT_REPO}，模型采用 MIT 许可。")
+            install_entailment()
+        if not args.semantic_only and not args.entailment_only:
             print("使用 Alibaba Group 的 SenseVoiceSmall，模型许可请见 docs/audio.md。")
             install()
-        if not args.audio_only:
+        if not args.audio_only and not args.entailment_only:
             print("使用 BAAI 的 BGE-small-zh-v1.5，模型许可请见 docs/encoder.md。")
             install_semantic()
     except (OSError, ValueError, tarfile.TarError) as error:

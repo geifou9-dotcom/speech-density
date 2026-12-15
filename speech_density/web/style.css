@@ -509,6 +509,35 @@ canvas {
   position: relative;
   margin-left: auto;
 }
+.transcription .sectionTitle {
+  height: auto;
+  min-height: 65px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+}
+#scope {
+  margin-left: auto;
+  background: #f1f3f9;
+}
+#scope button {
+  gap: 5px;
+  padding: 0 10px;
+}
+#scope span {
+  font-size: 11px;
+  font-weight: 400;
+}
+#backToMatch,
+#turns .empty button {
+  color: var(--accent);
+  font-size: 13px;
+  padding: 5px 0;
+  gap: 4px;
+  margin-top: 5px;
+}
+#backToMatch svg {
+  width: 14px;
+}
 .filter select {
   cursor: pointer;
   appearance: none;
@@ -1097,7 +1126,7 @@ dialog code {
   min-width: 28px;
   text-align: right;
 }
-.unit:has(.support) {
+.unit:has(.support, .originalQuote) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   row-gap: 4px;
@@ -1123,7 +1152,8 @@ dialog code {
 .support[aria-expanded="true"] svg {
   transform: rotate(180deg);
 }
-.supportDetail {
+.supportDetail,
+.originalQuote {
   grid-column: 2 / -1;
   grid-row: 2;
   padding: 7px 10px;
@@ -1133,14 +1163,27 @@ dialog code {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
+.originalQuote {
+  border-color: #e9bc8e;
+  background: #fff8ef;
+}
+.supportDetail small,
+.originalQuote small {
+  display: block;
+  font-size: 12px;
+  color: #616a80;
+  margin-bottom: 2px;
+}
 .supportDetail .bare {
   margin-left: 7px;
+  max-width: 100%;
+  white-space: normal;
   color: var(--sub);
   font-size: 12px;
 }
 .examples {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(105px, 100%), 1fr));
   gap: 5px;
   margin-bottom: 14px;
 }
@@ -1178,6 +1221,14 @@ dialog code {
 @media (max-width: 1160px) {
   #insights .note {
     display: none;
+  }
+  #scope {
+    order: 1;
+    flex-basis: 100%;
+  }
+  #scope button {
+    flex: auto;
+    padding: 0 2px;
   }
 }
 @media (max-width: 990px) {
@@ -1248,6 +1299,10 @@ dialog code {
     grid-column: 3;
     grid-row: 1;
   }
+  .unit .originalQuote {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
 }
 @media (max-width: 540px) {
   #insights {
@@ -1289,6 +1344,11 @@ dialog code {
   .supportDetail {
     grid-column: 1 / -1;
     grid-row: 3;
+  }
+  .supportDetail button.bare {
+    display: block;
+    margin-left: 0;
+    text-align: left;
   }
   .switch button {
     font-size: 12px;
@@ -1361,6 +1421,49 @@ button.category.reviewed {
   flex: 1;
   height: 36px;
 }
+#relatedSources {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--sub);
+}
+#relatedTitle {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dark);
+  margin-right: 8px;
+}
+#relatedSources button {
+  display: block;
+  text-align: left;
+  height: auto;
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 400;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#relatedSources small {
+  color: var(--sub);
+  font-size: 12px;
+}
+#relatedSources span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+#relatedSources [aria-pressed="true"] {
+  background: #f4f4ff;
+  border-color: var(--accent);
+}
+#relatedSources [aria-pressed="true"] small {
+  color: var(--accent);
+}
+#relatedSources [aria-pressed="true"] small::after {
+  content: "✓";
+  float: right;
+}
 dialog .warning,
 #dependency {
   color: #935016;
@@ -1394,5 +1497,12 @@ dialog .warning,
 @media (max-width: 400px) {
   dialog {
     padding: 18px;
+  }
+  #scope {
+    margin-inline: -5px;
+    flex-basis: calc(100% + 10px);
+  }
+  #scope button {
+    gap: 3px;
   }
 }

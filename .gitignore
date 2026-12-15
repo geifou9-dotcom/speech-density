@@ -67,3 +67,12 @@ reports/
 !examples/grounds.eval.jsonl
 !docs/results/v0.5-first.json
 !docs/results/v0.5.json
+!examples/meeting.seed.jsonl
+!examples/meeting.eval.jsonl
+!examples/meeting.peer.jsonl
+!speech_density/meeting-v1.json
+!docs/results/v0.6.json
+!docs/results/v0.6-first.json
+!examples/fresh.eval.jsonl
+!examples/fresh.peer.jsonl
+!docs/results/v0.6-candidates.json

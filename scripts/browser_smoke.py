@@ -10,6 +10,9 @@ from playwright.sync_api import sync_playwright
 
 DEMO = Path(__file__).resolve().parents[1] / "speech_density" / "web" / "demo.mp3"
 CONSENT = "dialog input[required][type=checkbox]"
+ALL = '[data-scope="all"]'
+REPEAT = '[data-scope="repeat"]'
+SUPPORT = '[data-scope="support"]'
 
 
 def schedule_soon(page):
@@ -35,6 +38,8 @@ def check_semantics(page):
     text = download(page, "txt")
     assert "重复" in text and "↩ #" in text
     assert "说话人" in page.locator("#turns .reference").first.inner_text()
+    assert page.inner_text(f"{ALL} span") == f"{page.locator('#turns .unit').count()}句"
+    assert page.is_visible(SUPPORT) == ("support_counts" in report["overall"]["semantic"])
     if report["semantic_version"] == 1:
         assert "每分钟加权" not in text and not page.locator(".roleRow").count()
         return
@@ -64,6 +69,10 @@ def check_semantics(page):
             if item["duplicate_of"] is not None:
                 assert weight == "0.0" and f"↩ #{item['duplicate_of'] + 1}" in text
                 assert not unit.locator(".support").count()
+                if method := item.get("match_method"):
+                    clue = {"exact": "原话重复", "recap": "简短数量复述", "semantic": "语义相近"}
+                    assert clue[method] in unit.locator(".reference").get_attribute("title")
+                    assert clue[method] in text
 
 
 def check_support(page):
@@ -86,18 +95,38 @@ def check_support(page):
     page.fill("#phrase", sample)
     page.click("#submit")
     page.wait_for_selector("dialog", state="hidden")
+    page.select_option("#filter", "1")
+    page.click(SUPPORT)
+    assert page.inner_text(f"{SUPPORT} span") == "2句"
+    assert page.locator("#turns .unit").count() == 2
+    assert page.locator("#turns .support").all_text_contents() == ["证据", "理由"]
     page.locator("#turns button.support").first.click()
     quote = page.locator("#turns .supportDetail:visible")
     assert "四十名乘客" in quote.inner_text()
+    assert "实验性提示" in quote.inner_text()
     quote.locator("button").click()
     page.wait_for_selector(".turn.active")
+    assert page.locator('#backToMatch + [data-unit="0"]').is_visible()
+    assert page.get_attribute(ALL, "aria-pressed") == "true"
     assert page.locator("#audio").evaluate("a => a.currentTime") < 4
-    page.click("#play")
+    page.click("#backToMatch")
+    assert page.get_attribute(SUPPORT, "aria-pressed") == "true"
+    assert page.input_value("#filter") == "1"
+    assert page.locator("#audio").evaluate("a => a.paused")
+    assert "四十名乘客" in quote.inner_text()
+    # Filtering must not discard any speakers, unmatched units or provenance on export.
+    report = json.loads(download(page, "json"))
+    assert len(report["segments"]) == 8 and len(report["speakers"]) == 2
+    source = report["segments"][0]["semantic"]["items"][1]["support"]
     text = download(page, "txt")
+    if method := source.get("method"):
+        clue = {"explicit": "明确表达", "observation": "观察或实测", "inferred": "据语境推断"}
+        assert clue[method] in quote.inner_text() and clue[method] in text
     assert "观点依据 · 证据 #1" in text and "“道路施工”" in text
     assert "观点依据 · 未见依据" in text and "不影响评分" in text
     page.click("#reset")
     page.wait_for_selector("#reset", state="hidden")
+    assert page.get_attribute(ALL, "aria-pressed") == "true"
 
 
 def check_review(page):
@@ -113,6 +142,22 @@ def check_review(page):
         page.wait_for_selector("dialog", state="hidden")
 
     initial = page.inner_text("#total")
+    raw = json.loads(download(page, "json"))
+    units = [u for segment in raw["segments"] for u in segment["semantic"]["items"]]
+    suggested = next((u for u in units if u.get("related_ids")), None)
+    if suggested:
+        page.set_viewport_size({"width": 320, "height": 700})
+        unit(suggested["id"]).locator(".category").click()
+        page.click('[data-review="repeat"]')
+        index = suggested["related_ids"][0]
+        button = page.locator(f'#relatedSources button[data-related="{index}"]')
+        assert units[index]["text"] in button.inner_text()
+        button.click()
+        assert button.get_attribute("aria-pressed") == "true"
+        assert page.input_value("#original") == str(index)
+        assert page.locator("dialog").evaluate("el => el.scrollWidth <= el.clientWidth")
+        page.click("#close")
+        assert page.inner_text("#total") == initial and page.is_hidden("#resetReviews")
     page.set_viewport_size({"width": 320, "height": 700})
     unit(0).locator(".category").click()
     assert page.is_disabled('[data-review="repeat"]')
@@ -140,6 +185,15 @@ def check_review(page):
     assert unit(1).get_attribute("data-role") == "action"
 
     page.select_option("#filter", "1")
+    page.click(REPEAT)
+    assert page.inner_text(f"{REPEAT} span") == "1句"
+    assert page.locator("#turns .unit").count() == 1
+    assert "三百人" in unit(1).locator(".originalQuote").inner_text()
+    assert page.locator("#turns").evaluate("el => el.scrollWidth <= el.clientWidth")
+    reviewed = json.loads(download(page, "json"))["segments"][0]["semantic"]["items"][1]
+    if "match_method" in reviewed:
+        assert reviewed["match_method"] == "reviewed"
+        assert "人工指定原句" in unit(1).locator(".originalQuote").inner_text()
     page.click("#exportLabels")
     assert not page.is_checked("#confirmReview")
     page.click("#submit")
@@ -153,8 +207,6 @@ def check_review(page):
     assert len(rows) > page.locator("#turns .unit").count()
     assert all(set(u) == {"text", "role", "kind", "duplicate_of"} for u in rows)
     assert rows[0]["role"] == rows[1]["role"] == "action" and rows[1]["duplicate_of"] == 0
-    page.select_option("#filter", "")
-    assert len(rows) == page.locator("#turns .unit").count()
 
     unit(1).locator(".category").click()
     page.click('[data-review="new"]')
@@ -165,6 +217,12 @@ def check_review(page):
     assert unit(1).locator(".reviewed.duplicate").count() == 1
     submit()
     assert not unit(1).locator(".reference").count()
+    assert page.inner_text(f"{REPEAT} span") == "0句"
+    assert page.locator("#turns .empty").is_visible()
+    page.click("#turns .empty button")
+    assert page.input_value("#filter") == "1"
+    page.select_option("#filter", "")
+    assert len(rows) == page.locator("#turns .unit").count()
     page.click("#resetReviews")
     submit()
     assert page.inner_text("#total") == initial
@@ -175,6 +233,12 @@ def check_review(page):
 def check_ui(page):
     page.wait_for_selector(".turn")
     page.wait_for_selector("#status.ready")
+    with page.expect_response("**/api/status") as status:
+        page.click("#status")
+    page.wait_for_selector("dialog")
+    enabled = status.value.json().get("entailment") is True
+    assert ("已开启本地语义蕴含复核。" in page.inner_text("dialog")) == enabled
+    page.click("#close")
     for width in [320, 390, 768, 1380]:
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth") <= width
@@ -198,21 +262,43 @@ def check_ui(page):
         page.fill("#trialTime", "35")
         assert not page.locator("#textResults .unit").count()
     if page.locator('[data-example="support"]').count():
+        if page.locator("#turns .category[title*='语义相近']").count():
+            page.click('[data-example="meeting"]')
+            page.click("#submit")
+            page.wait_for_selector("#textResults .support")
+            assert page.locator("#textResults .category").all_text_contents() == [
+                "事实",
+                "重复",
+                "事实",
+                "建议",
+            ]
+            page.locator("#textResults .support").click()
+            assert "12条是关于发货的" in page.locator("#textResults .supportDetail").inner_text()
         check_support(page)
     else:
         page.click("#return")
     page.click("#lexicalMode")
-    assert page.locator(".unit").count() == 0
+    assert page.locator(".unit").count() == 0 and page.is_hidden("#scope")
     page.click("#meaningMode")
     page.select_option("#filter", "2")
+    page.click(REPEAT)
+    assert "四十秒" in page.locator(".originalQuote").first.inner_text()
+    origin = page.locator(".unit:has(.reference)").first.get_attribute("data-unit")
     page.locator(".reference").first.click()
     page.wait_for_selector(".turn.active")
     assert page.locator("#filter").input_value() == ""
+    assert page.get_attribute(ALL, "aria-pressed") == "true"
+    assert "四十秒" in page.inner_text(".turn.active #backToMatch + .unit")
     assert 8 <= page.locator("#audio").evaluate("a => a.currentTime") < 12
     page.click("#forward")
     page.click("#play")
     assert page.locator("#audio").evaluate("a => a.currentTime") >= 5
-    page.select_option("#filter", "2")
+    page.click("#backToMatch")
+    assert page.input_value("#filter") == "2"
+    assert page.get_attribute(REPEAT, "aria-pressed") == "true"
+    assert 12 <= page.locator("#audio").evaluate("a => a.currentTime") < 13
+    assert page.locator(f'[data-unit="{origin}"] .reference:focus').count()
+    page.click(ALL)
     assert page.locator(".turn").count() == 4
     reviewed = page.is_visible("#reviewTools")
     if reviewed:

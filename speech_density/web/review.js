@@ -53,6 +53,9 @@ export function openReview(item, sources, modal, save) {
     </div>
     <label id="roleField">内容类别<select id="reviewRole"></select></label>
     <div id="duplicateField" hidden>
+      <div id="relatedSources" role="group" aria-labelledby="relatedTitle" hidden>
+        <div><strong id="relatedTitle">相似原句</strong>仅供比对，确认后才会重算。</div>
+      </div>
       <label ${eligible.length > 8 ? "" : "hidden"}>搜索原句<input id="findSource" type="search" placeholder="输入关键词或说话人"></label>
       <label>选择原句<select id="original" required></select></label>
       <div id="originalText" class="reviewQuote" hidden></div>
@@ -96,13 +99,17 @@ export function openReview(item, sources, modal, save) {
       `第 ${ids} ${dependents.length > 3 ? "等" : ""}句已手动引用本句，类别会同步更新。改为其他、复述或恢复自动前，请先解除这些引用。`;
   }
   const original = $("#original");
+  const related = $("#relatedSources");
+  const search = $("#findSource");
   function preview() {
     const selected = original.value && sources.get(Number(original.value));
     $("#originalText").hidden = !selected;
     $("#originalText").textContent = selected ? `${roles[selected.role][0]} · ${selected.text}` : "";
+    for (const button of related.querySelectorAll("button"))
+      button.setAttribute("aria-pressed", button.dataset.related === original.value);
   }
   function filterSource(id) {
-    const query = $("#findSource").value.trim().toLowerCase();
+    const query = search.value.trim().toLowerCase();
     const options = document.createDocumentFragment();
     let found = 0;
     for (const source of eligible) {
@@ -116,8 +123,38 @@ export function openReview(item, sources, modal, save) {
     if (original.selectedIndex === -1) original.selectedIndex = 0;
     preview();
   }
-  $("#findSource").oninput = () => filterSource(original.value);
+  search.oninput = () => filterSource(original.value);
+  search.onkeydown = (event) => {
+    if (event.key === "Enter" && !event.isComposing) event.preventDefault();
+  };
   original.onchange = preview;
+
+  // Suggestions are shortcuts to the existing picker, never corrections by themselves.
+  const ids = Array.isArray(item.related_ids) ? item.related_ids.slice(0, 3) : [];
+  for (const id of new Set(ids)) {
+    const source = sources.get(id);
+    if (!eligible.includes(source)) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.related = id;
+    const meta = document.createElement("small");
+    meta.textContent = position(source);
+    const quote = document.createElement("span");
+    quote.textContent = source.text;
+    button.title = source.text;
+    button.append(meta, quote);
+    button.onclick = () => {
+      if (search.value) {
+        search.value = "";
+        filterSource(id);
+      } else {
+        original.value = id;
+        preview();
+      }
+    };
+    related.append(button);
+    related.hidden = false;
+  }
 
   const choices = document.querySelectorAll("[data-review]");
   function choose(value) {
@@ -131,6 +168,7 @@ export function openReview(item, sources, modal, save) {
     $("#reviewHint").textContent = {
       new:
         (eligible.length ? "" : "前面没有可引用的原句。") +
+        (!related.hidden && !locked ? "在「复述前文」可比对相似原句。" : "") +
         "确认后标记为已复核，并更新分段、说话人和全场得分。",
       repeat: "仅列出此前的非重复要点。复述沿用原句类别，不再计入新增要点。",
       auto: "撤销本句的人工标注，由模型重新判断类别和复述关系。",

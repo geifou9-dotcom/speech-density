@@ -1,0 +1,7122 @@
+{
+  "examples/fresh.eval.jsonl": {
+    "v0.2": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            38,
+            109,
+            2
+          ],
+          [
+            9,
+            117,
+            4
+          ],
+          [
+            6,
+            29,
+            39
+          ]
+        ],
+        "f1": [
+          0.3762,
+          0.6078,
+          0.6555
+        ],
+        "macro_f1": 0.5465
+      },
+      "links": {
+        "predicted": 65,
+        "correct": 4,
+        "gold": 19,
+        "precision": 0.0615,
+        "recall": 0.2105,
+        "f1": 0.0952
+      },
+      "weight_mae": 0.3215
+    },
+    "v0.3": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            32,
+            110,
+            7
+          ],
+          [
+            10,
+            108,
+            12
+          ],
+          [
+            7,
+            23,
+            44
+          ]
+        ],
+        "f1": [
+          0.3232,
+          0.5822,
+          0.6423
+        ],
+        "macro_f1": 0.5159
+      },
+      "links": {
+        "predicted": 40,
+        "correct": 4,
+        "gold": 19,
+        "precision": 0.1,
+        "recall": 0.2105,
+        "f1": 0.1356
+      },
+      "weight_mae": 0.3006,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            23,
+            2,
+            78,
+            20,
+            7
+          ],
+          [
+            3,
+            4,
+            9,
+            3,
+            0
+          ],
+          [
+            6,
+            2,
+            48,
+            6,
+            6
+          ],
+          [
+            2,
+            0,
+            31,
+            23,
+            6
+          ],
+          [
+            2,
+            5,
+            15,
+            8,
+            44
+          ]
+        ],
+        "f1": [
+          0.2771,
+          0.25,
+          0.3855,
+          0.377,
+          0.6423
+        ],
+        "macro_f1": 0.3864
+      }
+    },
+    "v0.4": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            33,
+            110,
+            6
+          ],
+          [
+            8,
+            109,
+            13
+          ],
+          [
+            7,
+            22,
+            45
+          ]
+        ],
+        "f1": [
+          0.335,
+          0.5876,
+          0.6522
+        ],
+        "macro_f1": 0.5249
+      },
+      "links": {
+        "predicted": 71,
+        "correct": 2,
+        "gold": 19,
+        "precision": 0.0282,
+        "recall": 0.1053,
+        "f1": 0.0444
+      },
+      "weight_mae": 0.3666,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            24,
+            3,
+            74,
+            23,
+            6
+          ],
+          [
+            2,
+            4,
+            8,
+            5,
+            0
+          ],
+          [
+            5,
+            1,
+            46,
+            9,
+            7
+          ],
+          [
+            1,
+            1,
+            17,
+            37,
+            6
+          ],
+          [
+            2,
+            5,
+            16,
+            6,
+            45
+          ]
+        ],
+        "f1": [
+          0.2927,
+          0.2424,
+          0.4017,
+          0.5211,
+          0.6522
+        ],
+        "macro_f1": 0.422
+      }
+    },
+    "v0.5": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            112,
+            33,
+            4
+          ],
+          [
+            60,
+            60,
+            10
+          ],
+          [
+            22,
+            6,
+            46
+          ]
+        ],
+        "f1": [
+          0.6531,
+          0.524,
+          0.6866
+        ],
+        "macro_f1": 0.6212
+      },
+      "links": {
+        "predicted": 25,
+        "correct": 1,
+        "gold": 19,
+        "precision": 0.04,
+        "recall": 0.0526,
+        "f1": 0.0455
+      },
+      "weight_mae": 0.2697,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            92,
+            5,
+            16,
+            13,
+            4
+          ],
+          [
+            10,
+            5,
+            2,
+            2,
+            0
+          ],
+          [
+            30,
+            3,
+            27,
+            3,
+            5
+          ],
+          [
+            23,
+            4,
+            10,
+            20,
+            5
+          ],
+          [
+            17,
+            5,
+            1,
+            5,
+            46
+          ]
+        ],
+        "f1": [
+          0.6093,
+          0.2439,
+          0.4355,
+          0.381,
+          0.6866
+        ],
+        "macro_f1": 0.4712
+      },
+      "support": {
+        "opinions": 122,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              3,
+              1,
+              7
+            ],
+            [
+              3,
+              25,
+              48
+            ],
+            [
+              0,
+              3,
+              32
+            ]
+          ],
+          "f1": [
+            0.3529,
+            0.4762,
+            0.5246
+          ],
+          "macro_f1": 0.4512
+        },
+        "conditional_links": {
+          "predicted": 35,
+          "correct": 19,
+          "gold": 87,
+          "precision": 0.5429,
+          "recall": 0.2184,
+          "f1": 0.3115
+        },
+        "end_to_end_links": {
+          "predicted": 38,
+          "correct": 12,
+          "gold": 87,
+          "precision": 0.3158,
+          "recall": 0.1379,
+          "f1": 0.192
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 26,
+              "correct": 14,
+              "gold": 46,
+              "precision": 0.5385,
+              "recall": 0.3043,
+              "f1": 0.3889
+            },
+            "end_to_end_links": {
+              "predicted": 29,
+              "correct": 10,
+              "gold": 46,
+              "precision": 0.3448,
+              "recall": 0.2174,
+              "f1": 0.2667
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 9,
+              "correct": 5,
+              "gold": 41,
+              "precision": 0.5556,
+              "recall": 0.122,
+              "f1": 0.2
+            },
+            "end_to_end_links": {
+              "predicted": 9,
+              "correct": 2,
+              "gold": 41,
+              "precision": 0.2222,
+              "recall": 0.0488,
+              "f1": 0.08
+            }
+          }
+        }
+      }
+    },
+    "v0.6": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            109,
+            33,
+            7
+          ],
+          [
+            58,
+            59,
+            13
+          ],
+          [
+            17,
+            4,
+            53
+          ]
+        ],
+        "f1": [
+          0.6547,
+          0.5221,
+          0.7211
+        ],
+        "macro_f1": 0.6326
+      },
+      "links": {
+        "predicted": 17,
+        "correct": 1,
+        "gold": 19,
+        "precision": 0.0588,
+        "recall": 0.0526,
+        "f1": 0.0556
+      },
+      "weight_mae": 0.2436,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            91,
+            2,
+            11,
+            19,
+            7
+          ],
+          [
+            11,
+            5,
+            0,
+            3,
+            0
+          ],
+          [
+            31,
+            4,
+            20,
+            9,
+            4
+          ],
+          [
+            21,
+            2,
+            9,
+            21,
+            9
+          ],
+          [
+            14,
+            3,
+            1,
+            3,
+            53
+          ]
+        ],
+        "f1": [
+          0.6107,
+          0.2857,
+          0.367,
+          0.359,
+          0.7211
+        ],
+        "macro_f1": 0.4687
+      },
+      "support": {
+        "opinions": 122,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              4,
+              3,
+              4
+            ],
+            [
+              6,
+              32,
+              38
+            ],
+            [
+              1,
+              4,
+              30
+            ]
+          ],
+          "f1": [
+            0.3636,
+            0.5565,
+            0.5607
+          ],
+          "macro_f1": 0.4936
+        },
+        "conditional_links": {
+          "predicted": 50,
+          "correct": 26,
+          "gold": 87,
+          "precision": 0.52,
+          "recall": 0.2989,
+          "f1": 0.3796
+        },
+        "end_to_end_links": {
+          "predicted": 44,
+          "correct": 15,
+          "gold": 87,
+          "precision": 0.3409,
+          "recall": 0.1724,
+          "f1": 0.229
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 37,
+              "correct": 21,
+              "gold": 46,
+              "precision": 0.5676,
+              "recall": 0.4565,
+              "f1": 0.506
+            },
+            "end_to_end_links": {
+              "predicted": 33,
+              "correct": 13,
+              "gold": 46,
+              "precision": 0.3939,
+              "recall": 0.2826,
+              "f1": 0.3291
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 13,
+              "correct": 5,
+              "gold": 41,
+              "precision": 0.3846,
+              "recall": 0.122,
+              "f1": 0.1852
+            },
+            "end_to_end_links": {
+              "predicted": 11,
+              "correct": 2,
+              "gold": 41,
+              "precision": 0.1818,
+              "recall": 0.0488,
+              "f1": 0.0769
+            }
+          }
+        }
+      }
+    },
+    "v0.6+nli": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            110,
+            32,
+            7
+          ],
+          [
+            57,
+            60,
+            13
+          ],
+          [
+            17,
+            4,
+            53
+          ]
+        ],
+        "f1": [
+          0.6607,
+          0.531,
+          0.7211
+        ],
+        "macro_f1": 0.6376
+      },
+      "links": {
+        "predicted": 6,
+        "correct": 1,
+        "gold": 19,
+        "precision": 0.1667,
+        "recall": 0.0526,
+        "f1": 0.08
+      },
+      "weight_mae": 0.2193,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            92,
+            2,
+            9,
+            20,
+            7
+          ],
+          [
+            11,
+            5,
+            0,
+            3,
+            0
+          ],
+          [
+            30,
+            4,
+            22,
+            8,
+            4
+          ],
+          [
+            21,
+            2,
+            9,
+            21,
+            9
+          ],
+          [
+            14,
+            3,
+            1,
+            3,
+            53
+          ]
+        ],
+        "f1": [
+          0.6174,
+          0.2857,
+          0.4037,
+          0.359,
+          0.7211
+        ],
+        "macro_f1": 0.4774
+      },
+      "support": {
+        "opinions": 122,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              4,
+              3,
+              4
+            ],
+            [
+              6,
+              32,
+              38
+            ],
+            [
+              1,
+              4,
+              30
+            ]
+          ],
+          "f1": [
+            0.3636,
+            0.5565,
+            0.5607
+          ],
+          "macro_f1": 0.4936
+        },
+        "conditional_links": {
+          "predicted": 50,
+          "correct": 26,
+          "gold": 87,
+          "precision": 0.52,
+          "recall": 0.2989,
+          "f1": 0.3796
+        },
+        "end_to_end_links": {
+          "predicted": 46,
+          "correct": 16,
+          "gold": 87,
+          "precision": 0.3478,
+          "recall": 0.1839,
+          "f1": 0.2406
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 37,
+              "correct": 21,
+              "gold": 46,
+              "precision": 0.5676,
+              "recall": 0.4565,
+              "f1": 0.506
+            },
+            "end_to_end_links": {
+              "predicted": 35,
+              "correct": 14,
+              "gold": 46,
+              "precision": 0.4,
+              "recall": 0.3043,
+              "f1": 0.3457
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 13,
+              "correct": 5,
+              "gold": 41,
+              "precision": 0.3846,
+              "recall": 0.122,
+              "f1": 0.1852
+            },
+            "end_to_end_links": {
+              "predicted": 11,
+              "correct": 2,
+              "gold": 41,
+              "precision": 0.1818,
+              "recall": 0.0488,
+              "f1": 0.0769
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples/fresh.peer.jsonl": {
+    "v0.2": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            36,
+            119,
+            3
+          ],
+          [
+            11,
+            114,
+            4
+          ],
+          [
+            6,
+            22,
+            38
+          ]
+        ],
+        "f1": [
+          0.3412,
+          0.5938,
+          0.6847
+        ],
+        "macro_f1": 0.5399
+      },
+      "links": {
+        "predicted": 65,
+        "correct": 4,
+        "gold": 15,
+        "precision": 0.0615,
+        "recall": 0.2667,
+        "f1": 0.1
+      },
+      "weight_mae": 0.311
+    },
+    "v0.3": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            35,
+            115,
+            8
+          ],
+          [
+            9,
+            107,
+            13
+          ],
+          [
+            5,
+            19,
+            42
+          ]
+        ],
+        "f1": [
+          0.3382,
+          0.5784,
+          0.6512
+        ],
+        "macro_f1": 0.5226
+      },
+      "links": {
+        "predicted": 40,
+        "correct": 4,
+        "gold": 15,
+        "precision": 0.1,
+        "recall": 0.2667,
+        "f1": 0.1455
+      },
+      "weight_mae": 0.2935,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            26,
+            3,
+            77,
+            19,
+            7
+          ],
+          [
+            1,
+            5,
+            15,
+            4,
+            1
+          ],
+          [
+            5,
+            2,
+            53,
+            10,
+            10
+          ],
+          [
+            2,
+            0,
+            23,
+            21,
+            3
+          ],
+          [
+            2,
+            3,
+            13,
+            6,
+            42
+          ]
+        ],
+        "f1": [
+          0.3095,
+          0.2564,
+          0.4061,
+          0.3853,
+          0.6512
+        ],
+        "macro_f1": 0.4017
+      }
+    },
+    "v0.4": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            36,
+            116,
+            6
+          ],
+          [
+            7,
+            109,
+            13
+          ],
+          [
+            5,
+            16,
+            45
+          ]
+        ],
+        "f1": [
+          0.3495,
+          0.5892,
+          0.6923
+        ],
+        "macro_f1": 0.5437
+      },
+      "links": {
+        "predicted": 71,
+        "correct": 2,
+        "gold": 15,
+        "precision": 0.0282,
+        "recall": 0.1333,
+        "f1": 0.0465
+      },
+      "weight_mae": 0.3465,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            26,
+            4,
+            75,
+            22,
+            5
+          ],
+          [
+            1,
+            5,
+            11,
+            8,
+            1
+          ],
+          [
+            4,
+            1,
+            50,
+            15,
+            10
+          ],
+          [
+            1,
+            1,
+            13,
+            31,
+            3
+          ],
+          [
+            2,
+            3,
+            12,
+            4,
+            45
+          ]
+        ],
+        "f1": [
+          0.3133,
+          0.25,
+          0.4149,
+          0.4806,
+          0.6923
+        ],
+        "macro_f1": 0.4302
+      }
+    },
+    "v0.5": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            120,
+            34,
+            4
+          ],
+          [
+            58,
+            60,
+            11
+          ],
+          [
+            16,
+            5,
+            45
+          ]
+        ],
+        "f1": [
+          0.6818,
+          0.5263,
+          0.7143
+        ],
+        "macro_f1": 0.6408
+      },
+      "links": {
+        "predicted": 25,
+        "correct": 1,
+        "gold": 15,
+        "precision": 0.04,
+        "recall": 0.0667,
+        "f1": 0.05
+      },
+      "weight_mae": 0.2541,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            95,
+            6,
+            19,
+            9,
+            3
+          ],
+          [
+            12,
+            7,
+            3,
+            3,
+            1
+          ],
+          [
+            33,
+            3,
+            26,
+            7,
+            11
+          ],
+          [
+            20,
+            2,
+            7,
+            20,
+            0
+          ],
+          [
+            12,
+            4,
+            1,
+            4,
+            45
+          ]
+        ],
+        "f1": [
+          0.625,
+          0.2917,
+          0.3824,
+          0.4348,
+          0.7143
+        ],
+        "macro_f1": 0.4896
+      },
+      "support": {
+        "opinions": 120,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              3,
+              10,
+              27
+            ],
+            [
+              3,
+              13,
+              25
+            ],
+            [
+              0,
+              4,
+              35
+            ]
+          ],
+          "f1": [
+            0.1304,
+            0.3824,
+            0.5556
+          ],
+          "macro_f1": 0.3561
+        },
+        "conditional_links": {
+          "predicted": 33,
+          "correct": 11,
+          "gold": 81,
+          "precision": 0.3333,
+          "recall": 0.1358,
+          "f1": 0.193
+        },
+        "end_to_end_links": {
+          "predicted": 38,
+          "correct": 8,
+          "gold": 81,
+          "precision": 0.2105,
+          "recall": 0.0988,
+          "f1": 0.1345
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 23,
+              "correct": 9,
+              "gold": 45,
+              "precision": 0.3913,
+              "recall": 0.2,
+              "f1": 0.2647
+            },
+            "end_to_end_links": {
+              "predicted": 29,
+              "correct": 7,
+              "gold": 45,
+              "precision": 0.2414,
+              "recall": 0.1556,
+              "f1": 0.1892
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 10,
+              "correct": 2,
+              "gold": 36,
+              "precision": 0.2,
+              "recall": 0.0556,
+              "f1": 0.087
+            },
+            "end_to_end_links": {
+              "predicted": 9,
+              "correct": 1,
+              "gold": 36,
+              "precision": 0.1111,
+              "recall": 0.0278,
+              "f1": 0.0444
+            }
+          }
+        }
+      }
+    },
+    "v0.6": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            117,
+            33,
+            8
+          ],
+          [
+            55,
+            60,
+            14
+          ],
+          [
+            12,
+            3,
+            51
+          ]
+        ],
+        "f1": [
+          0.6842,
+          0.5333,
+          0.7338
+        ],
+        "macro_f1": 0.6505
+      },
+      "links": {
+        "predicted": 17,
+        "correct": 1,
+        "gold": 15,
+        "precision": 0.0588,
+        "recall": 0.0667,
+        "f1": 0.0625
+      },
+      "weight_mae": 0.2269,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            95,
+            3,
+            12,
+            15,
+            7
+          ],
+          [
+            12,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            33,
+            3,
+            21,
+            12,
+            11
+          ],
+          [
+            18,
+            1,
+            6,
+            21,
+            3
+          ],
+          [
+            10,
+            2,
+            1,
+            2,
+            51
+          ]
+        ],
+        "f1": [
+          0.6333,
+          0.3333,
+          0.3471,
+          0.4038,
+          0.7338
+        ],
+        "macro_f1": 0.4903
+      },
+      "support": {
+        "opinions": 120,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              6,
+              13,
+              21
+            ],
+            [
+              3,
+              17,
+              21
+            ],
+            [
+              0,
+              8,
+              31
+            ]
+          ],
+          "f1": [
+            0.2449,
+            0.4304,
+            0.5536
+          ],
+          "macro_f1": 0.4096
+        },
+        "conditional_links": {
+          "predicted": 47,
+          "correct": 19,
+          "gold": 81,
+          "precision": 0.4043,
+          "recall": 0.2346,
+          "f1": 0.2969
+        },
+        "end_to_end_links": {
+          "predicted": 44,
+          "correct": 11,
+          "gold": 81,
+          "precision": 0.25,
+          "recall": 0.1358,
+          "f1": 0.176
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 35,
+              "correct": 17,
+              "gold": 45,
+              "precision": 0.4857,
+              "recall": 0.3778,
+              "f1": 0.425
+            },
+            "end_to_end_links": {
+              "predicted": 33,
+              "correct": 11,
+              "gold": 45,
+              "precision": 0.3333,
+              "recall": 0.2444,
+              "f1": 0.2821
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 12,
+              "correct": 2,
+              "gold": 36,
+              "precision": 0.1667,
+              "recall": 0.0556,
+              "f1": 0.0833
+            },
+            "end_to_end_links": {
+              "predicted": 11,
+              "correct": 0,
+              "gold": 36,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      }
+    },
+    "v0.6+nli": {
+      "groups": 23,
+      "items": 353,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            117,
+            33,
+            8
+          ],
+          [
+            55,
+            60,
+            14
+          ],
+          [
+            12,
+            3,
+            51
+          ]
+        ],
+        "f1": [
+          0.6842,
+          0.5333,
+          0.7338
+        ],
+        "macro_f1": 0.6505
+      },
+      "links": {
+        "predicted": 6,
+        "correct": 1,
+        "gold": 15,
+        "precision": 0.1667,
+        "recall": 0.0667,
+        "f1": 0.0952
+      },
+      "weight_mae": 0.2031,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            95,
+            3,
+            11,
+            16,
+            7
+          ],
+          [
+            12,
+            7,
+            1,
+            5,
+            1
+          ],
+          [
+            33,
+            3,
+            22,
+            11,
+            11
+          ],
+          [
+            18,
+            1,
+            6,
+            21,
+            3
+          ],
+          [
+            10,
+            2,
+            1,
+            2,
+            51
+          ]
+        ],
+        "f1": [
+          0.6333,
+          0.3333,
+          0.3636,
+          0.4038,
+          0.7338
+        ],
+        "macro_f1": 0.4936
+      },
+      "support": {
+        "opinions": 120,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              6,
+              13,
+              21
+            ],
+            [
+              3,
+              17,
+              21
+            ],
+            [
+              0,
+              8,
+              31
+            ]
+          ],
+          "f1": [
+            0.2449,
+            0.4304,
+            0.5536
+          ],
+          "macro_f1": 0.4096
+        },
+        "conditional_links": {
+          "predicted": 47,
+          "correct": 19,
+          "gold": 81,
+          "precision": 0.4043,
+          "recall": 0.2346,
+          "f1": 0.2969
+        },
+        "end_to_end_links": {
+          "predicted": 46,
+          "correct": 12,
+          "gold": 81,
+          "precision": 0.2609,
+          "recall": 0.1481,
+          "f1": 0.189
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 35,
+              "correct": 17,
+              "gold": 45,
+              "precision": 0.4857,
+              "recall": 0.3778,
+              "f1": 0.425
+            },
+            "end_to_end_links": {
+              "predicted": 35,
+              "correct": 12,
+              "gold": 45,
+              "precision": 0.3429,
+              "recall": 0.2667,
+              "f1": 0.3
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 12,
+              "correct": 2,
+              "gold": 36,
+              "precision": 0.1667,
+              "recall": 0.0556,
+              "f1": 0.0833
+            },
+            "end_to_end_links": {
+              "predicted": 11,
+              "correct": 0,
+              "gold": 36,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples/meeting.eval.jsonl": {
+    "v0.2": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            47,
+            89,
+            7
+          ],
+          [
+            15,
+            134,
+            15
+          ],
+          [
+            6,
+            21,
+            36
+          ]
+        ],
+        "f1": [
+          0.4455,
+          0.6569,
+          0.595
+        ],
+        "macro_f1": 0.5658
+      },
+      "links": {
+        "predicted": 77,
+        "correct": 3,
+        "gold": 17,
+        "precision": 0.039,
+        "recall": 0.1765,
+        "f1": 0.0638
+      },
+      "weight_mae": 0.3416
+    },
+    "v0.3": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            37,
+            94,
+            12
+          ],
+          [
+            12,
+            128,
+            24
+          ],
+          [
+            0,
+            19,
+            44
+          ]
+        ],
+        "f1": [
+          0.3854,
+          0.6321,
+          0.6154
+        ],
+        "macro_f1": 0.5443
+      },
+      "links": {
+        "predicted": 47,
+        "correct": 0,
+        "gold": 17,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "weight_mae": 0.3197,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            28,
+            3,
+            76,
+            13,
+            8
+          ],
+          [
+            3,
+            3,
+            5,
+            0,
+            4
+          ],
+          [
+            3,
+            1,
+            47,
+            7,
+            6
+          ],
+          [
+            6,
+            2,
+            35,
+            39,
+            18
+          ],
+          [
+            0,
+            0,
+            12,
+            7,
+            44
+          ]
+        ],
+        "f1": [
+          0.3333,
+          0.25,
+          0.3933,
+          0.4699,
+          0.6154
+        ],
+        "macro_f1": 0.4124
+      }
+    },
+    "v0.4": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            39,
+            91,
+            13
+          ],
+          [
+            11,
+            125,
+            28
+          ],
+          [
+            0,
+            20,
+            43
+          ]
+        ],
+        "f1": [
+          0.4041,
+          0.625,
+          0.585
+        ],
+        "macro_f1": 0.5381
+      },
+      "links": {
+        "predicted": 72,
+        "correct": 1,
+        "gold": 17,
+        "precision": 0.0139,
+        "recall": 0.0588,
+        "f1": 0.0225
+      },
+      "weight_mae": 0.3676,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            28,
+            5,
+            69,
+            17,
+            9
+          ],
+          [
+            3,
+            3,
+            2,
+            3,
+            4
+          ],
+          [
+            2,
+            1,
+            42,
+            12,
+            7
+          ],
+          [
+            5,
+            3,
+            26,
+            45,
+            21
+          ],
+          [
+            0,
+            0,
+            10,
+            10,
+            43
+          ]
+        ],
+        "f1": [
+          0.3373,
+          0.2222,
+          0.3944,
+          0.4813,
+          0.585
+        ],
+        "macro_f1": 0.4041
+      }
+    },
+    "v0.5": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            102,
+            31,
+            10
+          ],
+          [
+            61,
+            77,
+            26
+          ],
+          [
+            12,
+            7,
+            44
+          ]
+        ],
+        "f1": [
+          0.6415,
+          0.552,
+          0.6154
+        ],
+        "macro_f1": 0.603
+      },
+      "links": {
+        "predicted": 23,
+        "correct": 0,
+        "gold": 17,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "weight_mae": 0.2641,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            92,
+            1,
+            19,
+            9,
+            7
+          ],
+          [
+            6,
+            3,
+            0,
+            3,
+            3
+          ],
+          [
+            22,
+            3,
+            19,
+            11,
+            9
+          ],
+          [
+            27,
+            9,
+            11,
+            36,
+            17
+          ],
+          [
+            10,
+            2,
+            3,
+            4,
+            44
+          ]
+        ],
+        "f1": [
+          0.6456,
+          0.1818,
+          0.3276,
+          0.4417,
+          0.6154
+        ],
+        "macro_f1": 0.4424
+      },
+      "support": {
+        "opinions": 153,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              2,
+              1,
+              7
+            ],
+            [
+              3,
+              19,
+              46
+            ],
+            [
+              0,
+              8,
+              67
+            ]
+          ],
+          "f1": [
+            0.2667,
+            0.3958,
+            0.6872
+          ],
+          "macro_f1": 0.4499
+        },
+        "conditional_links": {
+          "predicted": 33,
+          "correct": 19,
+          "gold": 78,
+          "precision": 0.5758,
+          "recall": 0.2436,
+          "f1": 0.3423
+        },
+        "end_to_end_links": {
+          "predicted": 26,
+          "correct": 11,
+          "gold": 78,
+          "precision": 0.4231,
+          "recall": 0.141,
+          "f1": 0.2115
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 26,
+              "correct": 13,
+              "gold": 41,
+              "precision": 0.5,
+              "recall": 0.3171,
+              "f1": 0.3881
+            },
+            "end_to_end_links": {
+              "predicted": 20,
+              "correct": 9,
+              "gold": 41,
+              "precision": 0.45,
+              "recall": 0.2195,
+              "f1": 0.2951
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 7,
+              "correct": 6,
+              "gold": 37,
+              "precision": 0.8571,
+              "recall": 0.1622,
+              "f1": 0.2727
+            },
+            "end_to_end_links": {
+              "predicted": 6,
+              "correct": 2,
+              "gold": 37,
+              "precision": 0.3333,
+              "recall": 0.0541,
+              "f1": 0.093
+            }
+          }
+        }
+      }
+    },
+    "v0.6": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            118,
+            17,
+            8
+          ],
+          [
+            60,
+            76,
+            28
+          ],
+          [
+            6,
+            10,
+            47
+          ]
+        ],
+        "f1": [
+          0.7217,
+          0.5693,
+          0.6438
+        ],
+        "macro_f1": 0.6449
+      },
+      "links": {
+        "predicted": 22,
+        "correct": 6,
+        "gold": 17,
+        "precision": 0.2727,
+        "recall": 0.3529,
+        "f1": 0.3077
+      },
+      "weight_mae": 0.2289,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            108,
+            0,
+            6,
+            9,
+            5
+          ],
+          [
+            7,
+            3,
+            0,
+            2,
+            3
+          ],
+          [
+            26,
+            2,
+            17,
+            12,
+            7
+          ],
+          [
+            27,
+            5,
+            9,
+            38,
+            21
+          ],
+          [
+            5,
+            1,
+            3,
+            7,
+            47
+          ]
+        ],
+        "f1": [
+          0.7176,
+          0.2308,
+          0.3434,
+          0.4524,
+          0.6438
+        ],
+        "macro_f1": 0.4776
+      },
+      "support": {
+        "opinions": 153,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              4,
+              2,
+              4
+            ],
+            [
+              4,
+              30,
+              34
+            ],
+            [
+              4,
+              16,
+              55
+            ]
+          ],
+          "f1": [
+            0.3636,
+            0.5172,
+            0.6548
+          ],
+          "macro_f1": 0.5119
+        },
+        "conditional_links": {
+          "predicted": 60,
+          "correct": 28,
+          "gold": 78,
+          "precision": 0.4667,
+          "recall": 0.359,
+          "f1": 0.4058
+        },
+        "end_to_end_links": {
+          "predicted": 36,
+          "correct": 15,
+          "gold": 78,
+          "precision": 0.4167,
+          "recall": 0.1923,
+          "f1": 0.2632
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 44,
+              "correct": 19,
+              "gold": 41,
+              "precision": 0.4318,
+              "recall": 0.4634,
+              "f1": 0.4471
+            },
+            "end_to_end_links": {
+              "predicted": 30,
+              "correct": 11,
+              "gold": 41,
+              "precision": 0.3667,
+              "recall": 0.2683,
+              "f1": 0.3099
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 16,
+              "correct": 9,
+              "gold": 37,
+              "precision": 0.5625,
+              "recall": 0.2432,
+              "f1": 0.3396
+            },
+            "end_to_end_links": {
+              "predicted": 6,
+              "correct": 4,
+              "gold": 37,
+              "precision": 0.6667,
+              "recall": 0.1081,
+              "f1": 0.186
+            }
+          }
+        }
+      }
+    },
+    "v0.6+nli": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            116,
+            18,
+            9
+          ],
+          [
+            60,
+            76,
+            28
+          ],
+          [
+            6,
+            10,
+            47
+          ]
+        ],
+        "f1": [
+          0.7138,
+          0.5672,
+          0.6395
+        ],
+        "macro_f1": 0.6402
+      },
+      "links": {
+        "predicted": 10,
+        "correct": 4,
+        "gold": 17,
+        "precision": 0.4,
+        "recall": 0.2353,
+        "f1": 0.2963
+      },
+      "weight_mae": 0.2181,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            106,
+            0,
+            7,
+            9,
+            6
+          ],
+          [
+            7,
+            3,
+            0,
+            2,
+            3
+          ],
+          [
+            26,
+            2,
+            17,
+            12,
+            7
+          ],
+          [
+            27,
+            5,
+            9,
+            38,
+            21
+          ],
+          [
+            5,
+            1,
+            3,
+            7,
+            47
+          ]
+        ],
+        "f1": [
+          0.709,
+          0.2308,
+          0.34,
+          0.4524,
+          0.6395
+        ],
+        "macro_f1": 0.4743
+      },
+      "support": {
+        "opinions": 153,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              4,
+              2,
+              4
+            ],
+            [
+              4,
+              30,
+              34
+            ],
+            [
+              4,
+              16,
+              55
+            ]
+          ],
+          "f1": [
+            0.3636,
+            0.5172,
+            0.6548
+          ],
+          "macro_f1": 0.5119
+        },
+        "conditional_links": {
+          "predicted": 60,
+          "correct": 28,
+          "gold": 78,
+          "precision": 0.4667,
+          "recall": 0.359,
+          "f1": 0.4058
+        },
+        "end_to_end_links": {
+          "predicted": 36,
+          "correct": 15,
+          "gold": 78,
+          "precision": 0.4167,
+          "recall": 0.1923,
+          "f1": 0.2632
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 44,
+              "correct": 19,
+              "gold": 41,
+              "precision": 0.4318,
+              "recall": 0.4634,
+              "f1": 0.4471
+            },
+            "end_to_end_links": {
+              "predicted": 30,
+              "correct": 11,
+              "gold": 41,
+              "precision": 0.3667,
+              "recall": 0.2683,
+              "f1": 0.3099
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 16,
+              "correct": 9,
+              "gold": 37,
+              "precision": 0.5625,
+              "recall": 0.2432,
+              "f1": 0.3396
+            },
+            "end_to_end_links": {
+              "predicted": 6,
+              "correct": 4,
+              "gold": 37,
+              "precision": 0.6667,
+              "recall": 0.1081,
+              "f1": 0.186
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples/meeting.peer.jsonl": {
+    "v0.2": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            50,
+            98,
+            7
+          ],
+          [
+            13,
+            122,
+            13
+          ],
+          [
+            5,
+            24,
+            38
+          ]
+        ],
+        "f1": [
+          0.4484,
+          0.6224,
+          0.608
+        ],
+        "macro_f1": 0.5596
+      },
+      "links": {
+        "predicted": 77,
+        "correct": 4,
+        "gold": 18,
+        "precision": 0.0519,
+        "recall": 0.2222,
+        "f1": 0.0842
+      },
+      "weight_mae": 0.3592
+    },
+    "v0.3": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            35,
+            106,
+            14
+          ],
+          [
+            14,
+            117,
+            17
+          ],
+          [
+            0,
+            18,
+            49
+          ]
+        ],
+        "f1": [
+          0.3431,
+          0.6015,
+          0.6667
+        ],
+        "macro_f1": 0.5371
+      },
+      "links": {
+        "predicted": 47,
+        "correct": 0,
+        "gold": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "weight_mae": 0.3357,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            27,
+            3,
+            79,
+            14,
+            8
+          ],
+          [
+            2,
+            3,
+            11,
+            2,
+            6
+          ],
+          [
+            5,
+            2,
+            48,
+            10,
+            7
+          ],
+          [
+            6,
+            1,
+            26,
+            33,
+            10
+          ],
+          [
+            0,
+            0,
+            11,
+            7,
+            49
+          ]
+        ],
+        "f1": [
+          0.3158,
+          0.1818,
+          0.3887,
+          0.4648,
+          0.6667
+        ],
+        "macro_f1": 0.4035
+      }
+    },
+    "v0.4": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            40,
+            101,
+            14
+          ],
+          [
+            10,
+            116,
+            22
+          ],
+          [
+            0,
+            19,
+            48
+          ]
+        ],
+        "f1": [
+          0.3902,
+          0.6042,
+          0.6358
+        ],
+        "macro_f1": 0.5434
+      },
+      "links": {
+        "predicted": 72,
+        "correct": 2,
+        "gold": 18,
+        "precision": 0.0278,
+        "recall": 0.1111,
+        "f1": 0.0444
+      },
+      "weight_mae": 0.3814,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            28,
+            5,
+            73,
+            17,
+            8
+          ],
+          [
+            3,
+            4,
+            5,
+            6,
+            6
+          ],
+          [
+            4,
+            2,
+            44,
+            13,
+            9
+          ],
+          [
+            3,
+            1,
+            19,
+            40,
+            13
+          ],
+          [
+            0,
+            0,
+            8,
+            11,
+            48
+          ]
+        ],
+        "f1": [
+          0.3314,
+          0.2222,
+          0.3982,
+          0.4908,
+          0.6358
+        ],
+        "macro_f1": 0.4157
+      }
+    },
+    "v0.5": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            103,
+            42,
+            10
+          ],
+          [
+            60,
+            69,
+            19
+          ],
+          [
+            12,
+            4,
+            51
+          ]
+        ],
+        "f1": [
+          0.6242,
+          0.5247,
+          0.6939
+        ],
+        "macro_f1": 0.6143
+      },
+      "links": {
+        "predicted": 23,
+        "correct": 0,
+        "gold": 18,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "weight_mae": 0.2714,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            90,
+            1,
+            22,
+            11,
+            7
+          ],
+          [
+            7,
+            5,
+            1,
+            8,
+            3
+          ],
+          [
+            29,
+            3,
+            18,
+            12,
+            10
+          ],
+          [
+            21,
+            7,
+            10,
+            29,
+            9
+          ],
+          [
+            10,
+            2,
+            1,
+            3,
+            51
+          ]
+        ],
+        "f1": [
+          0.625,
+          0.2381,
+          0.2903,
+          0.4173,
+          0.6939
+        ],
+        "macro_f1": 0.4529
+      },
+      "support": {
+        "opinions": 139,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              3,
+              12,
+              29
+            ],
+            [
+              3,
+              9,
+              24
+            ],
+            [
+              1,
+              5,
+              53
+            ]
+          ],
+          "f1": [
+            0.1176,
+            0.2903,
+            0.6424
+          ],
+          "macro_f1": 0.3501
+        },
+        "conditional_links": {
+          "predicted": 33,
+          "correct": 10,
+          "gold": 80,
+          "precision": 0.303,
+          "recall": 0.125,
+          "f1": 0.177
+        },
+        "end_to_end_links": {
+          "predicted": 26,
+          "correct": 6,
+          "gold": 80,
+          "precision": 0.2308,
+          "recall": 0.075,
+          "f1": 0.1132
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 25,
+              "correct": 9,
+              "gold": 39,
+              "precision": 0.36,
+              "recall": 0.2308,
+              "f1": 0.2812
+            },
+            "end_to_end_links": {
+              "predicted": 20,
+              "correct": 5,
+              "gold": 39,
+              "precision": 0.25,
+              "recall": 0.1282,
+              "f1": 0.1695
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 8,
+              "correct": 1,
+              "gold": 41,
+              "precision": 0.125,
+              "recall": 0.0244,
+              "f1": 0.0408
+            },
+            "end_to_end_links": {
+              "predicted": 6,
+              "correct": 1,
+              "gold": 41,
+              "precision": 0.1667,
+              "recall": 0.0244,
+              "f1": 0.0426
+            }
+          }
+        }
+      }
+    },
+    "v0.6": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            123,
+            23,
+            9
+          ],
+          [
+            54,
+            74,
+            20
+          ],
+          [
+            7,
+            6,
+            54
+          ]
+        ],
+        "f1": [
+          0.7257,
+          0.5896,
+          0.72
+        ],
+        "macro_f1": 0.6784
+      },
+      "links": {
+        "predicted": 22,
+        "correct": 6,
+        "gold": 18,
+        "precision": 0.2727,
+        "recall": 0.3333,
+        "f1": 0.3
+      },
+      "weight_mae": 0.2222,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            109,
+            0,
+            7,
+            10,
+            5
+          ],
+          [
+            9,
+            5,
+            1,
+            5,
+            4
+          ],
+          [
+            29,
+            2,
+            19,
+            13,
+            9
+          ],
+          [
+            20,
+            3,
+            8,
+            34,
+            11
+          ],
+          [
+            6,
+            1,
+            0,
+            6,
+            54
+          ]
+        ],
+        "f1": [
+          0.7171,
+          0.2857,
+          0.3551,
+          0.4722,
+          0.72
+        ],
+        "macro_f1": 0.51
+      },
+      "support": {
+        "opinions": 139,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              4,
+              22,
+              18
+            ],
+            [
+              3,
+              15,
+              18
+            ],
+            [
+              3,
+              9,
+              47
+            ]
+          ],
+          "f1": [
+            0.1481,
+            0.3659,
+            0.662
+          ],
+          "macro_f1": 0.392
+        },
+        "conditional_links": {
+          "predicted": 56,
+          "correct": 17,
+          "gold": 80,
+          "precision": 0.3036,
+          "recall": 0.2125,
+          "f1": 0.25
+        },
+        "end_to_end_links": {
+          "predicted": 36,
+          "correct": 11,
+          "gold": 80,
+          "precision": 0.3056,
+          "recall": 0.1375,
+          "f1": 0.1897
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 42,
+              "correct": 13,
+              "gold": 39,
+              "precision": 0.3095,
+              "recall": 0.3333,
+              "f1": 0.321
+            },
+            "end_to_end_links": {
+              "predicted": 30,
+              "correct": 9,
+              "gold": 39,
+              "precision": 0.3,
+              "recall": 0.2308,
+              "f1": 0.2609
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 14,
+              "correct": 4,
+              "gold": 41,
+              "precision": 0.2857,
+              "recall": 0.0976,
+              "f1": 0.1455
+            },
+            "end_to_end_links": {
+              "predicted": 6,
+              "correct": 2,
+              "gold": 41,
+              "precision": 0.3333,
+              "recall": 0.0488,
+              "f1": 0.0851
+            }
+          }
+        }
+      }
+    },
+    "v0.6+nli": {
+      "groups": 23,
+      "items": 370,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            121,
+            24,
+            10
+          ],
+          [
+            54,
+            74,
+            20
+          ],
+          [
+            7,
+            6,
+            54
+          ]
+        ],
+        "f1": [
+          0.7181,
+          0.5873,
+          0.7152
+        ],
+        "macro_f1": 0.6735
+      },
+      "links": {
+        "predicted": 10,
+        "correct": 4,
+        "gold": 18,
+        "precision": 0.4,
+        "recall": 0.2222,
+        "f1": 0.2857
+      },
+      "weight_mae": 0.2114,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            107,
+            0,
+            8,
+            10,
+            6
+          ],
+          [
+            9,
+            5,
+            1,
+            5,
+            4
+          ],
+          [
+            29,
+            2,
+            19,
+            13,
+            9
+          ],
+          [
+            20,
+            3,
+            8,
+            34,
+            11
+          ],
+          [
+            6,
+            1,
+            0,
+            6,
+            54
+          ]
+        ],
+        "f1": [
+          0.7086,
+          0.2857,
+          0.3519,
+          0.4722,
+          0.7152
+        ],
+        "macro_f1": 0.5067
+      },
+      "support": {
+        "opinions": 139,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              4,
+              22,
+              18
+            ],
+            [
+              3,
+              15,
+              18
+            ],
+            [
+              3,
+              9,
+              47
+            ]
+          ],
+          "f1": [
+            0.1481,
+            0.3659,
+            0.662
+          ],
+          "macro_f1": 0.392
+        },
+        "conditional_links": {
+          "predicted": 56,
+          "correct": 17,
+          "gold": 80,
+          "precision": 0.3036,
+          "recall": 0.2125,
+          "f1": 0.25
+        },
+        "end_to_end_links": {
+          "predicted": 36,
+          "correct": 11,
+          "gold": 80,
+          "precision": 0.3056,
+          "recall": 0.1375,
+          "f1": 0.1897
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 42,
+              "correct": 13,
+              "gold": 39,
+              "precision": 0.3095,
+              "recall": 0.3333,
+              "f1": 0.321
+            },
+            "end_to_end_links": {
+              "predicted": 30,
+              "correct": 9,
+              "gold": 39,
+              "precision": 0.3,
+              "recall": 0.2308,
+              "f1": 0.2609
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 14,
+              "correct": 4,
+              "gold": 41,
+              "precision": 0.2857,
+              "recall": 0.0976,
+              "f1": 0.1455
+            },
+            "end_to_end_links": {
+              "predicted": 6,
+              "correct": 2,
+              "gold": 41,
+              "precision": 0.3333,
+              "recall": 0.0488,
+              "f1": 0.0851
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples/field.eval.jsonl": {
+    "v0.2": {
+      "groups": 12,
+      "items": 175,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            34,
+            56,
+            4
+          ],
+          [
+            4,
+            42,
+            4
+          ],
+          [
+            3,
+            12,
+            16
+          ]
+        ],
+        "f1": [
+          0.5037,
+          0.525,
+          0.5818
+        ],
+        "macro_f1": 0.5368
+      },
+      "links": {
+        "predicted": 46,
+        "correct": 5,
+        "gold": 14,
+        "precision": 0.1087,
+        "recall": 0.3571,
+        "f1": 0.1667
+      },
+      "weight_mae": 0.3806
+    },
+    "v0.3": {
+      "groups": 12,
+      "items": 175,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            27,
+            57,
+            10
+          ],
+          [
+            4,
+            37,
+            9
+          ],
+          [
+            1,
+            8,
+            22
+          ]
+        ],
+        "f1": [
+          0.4286,
+          0.4868,
+          0.6111
+        ],
+        "macro_f1": 0.5088
+      },
+      "links": {
+        "predicted": 32,
+        "correct": 4,
+        "gold": 14,
+        "precision": 0.125,
+        "recall": 0.2857,
+        "f1": 0.1739
+      },
+      "weight_mae": 0.3446,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            22,
+            2,
+            42,
+            7,
+            7
+          ],
+          [
+            1,
+            2,
+            5,
+            3,
+            3
+          ],
+          [
+            1,
+            2,
+            17,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            9,
+            11,
+            8
+          ],
+          [
+            1,
+            0,
+            5,
+            3,
+            22
+          ]
+        ],
+        "f1": [
+          0.4151,
+          0.2,
+          0.3434,
+          0.4151,
+          0.6111
+        ],
+        "macro_f1": 0.3969
+      }
+    },
+    "v0.4": {
+      "groups": 12,
+      "items": 175,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            26,
+            55,
+            13
+          ],
+          [
+            3,
+            40,
+            7
+          ],
+          [
+            1,
+            8,
+            22
+          ]
+        ],
+        "f1": [
+          0.4194,
+          0.5229,
+          0.6027
+        ],
+        "macro_f1": 0.515
+      },
+      "links": {
+        "predicted": 38,
+        "correct": 4,
+        "gold": 14,
+        "precision": 0.1053,
+        "recall": 0.2857,
+        "f1": 0.1538
+      },
+      "weight_mae": 0.3617,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            20,
+            3,
+            38,
+            11,
+            8
+          ],
+          [
+            2,
+            1,
+            3,
+            3,
+            5
+          ],
+          [
+            1,
+            2,
+            17,
+            0,
+            1
+          ],
+          [
+            0,
+            0,
+            9,
+            14,
+            6
+          ],
+          [
+            1,
+            0,
+            4,
+            4,
+            22
+          ]
+        ],
+        "f1": [
+          0.3846,
+          0.1,
+          0.3696,
+          0.459,
+          0.6027
+        ],
+        "macro_f1": 0.3832
+      }
+    },
+    "v0.5": {
+      "groups": 12,
+      "items": 175,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            65,
+            19,
+            10
+          ],
+          [
+            14,
+            30,
+            6
+          ],
+          [
+            1,
+            7,
+            23
+          ]
+        ],
+        "f1": [
+          0.7471,
+          0.566,
+          0.6571
+        ],
+        "macro_f1": 0.6568
+      },
+      "links": {
+        "predicted": 19,
+        "correct": 4,
+        "gold": 14,
+        "precision": 0.2105,
+        "recall": 0.2857,
+        "f1": 0.2424
+      },
+      "weight_mae": 0.2886,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            55,
+            1,
+            10,
+            7,
+            7
+          ],
+          [
+            7,
+            2,
+            1,
+            1,
+            3
+          ],
+          [
+            6,
+            0,
+            13,
+            1,
+            1
+          ],
+          [
+            8,
+            0,
+            2,
+            14,
+            5
+          ],
+          [
+            1,
+            0,
+            2,
+            5,
+            23
+          ]
+        ],
+        "f1": [
+          0.7006,
+          0.2353,
+          0.5306,
+          0.4912,
+          0.6571
+        ],
+        "macro_f1": 0.523
+      }
+    },
+    "v0.6": {
+      "groups": 12,
+      "items": 175,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            71,
+            16,
+            7
+          ],
+          [
+            16,
+            28,
+            6
+          ],
+          [
+            2,
+            3,
+            26
+          ]
+        ],
+        "f1": [
+          0.776,
+          0.5773,
+          0.7429
+        ],
+        "macro_f1": 0.6987
+      },
+      "links": {
+        "predicted": 10,
+        "correct": 5,
+        "gold": 14,
+        "precision": 0.5,
+        "recall": 0.3571,
+        "f1": 0.4167
+      },
+      "weight_mae": 0.1943,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            63,
+            2,
+            6,
+            6,
+            3
+          ],
+          [
+            5,
+            1,
+            0,
+            4,
+            4
+          ],
+          [
+            11,
+            0,
+            8,
+            1,
+            1
+          ],
+          [
+            5,
+            0,
+            4,
+            15,
+            5
+          ],
+          [
+            2,
+            0,
+            1,
+            2,
+            26
+          ]
+        ],
+        "f1": [
+          0.759,
+          0.1176,
+          0.4,
+          0.5263,
+          0.7429
+        ],
+        "macro_f1": 0.5092
+      }
+    },
+    "v0.6+nli": {
+      "groups": 12,
+      "items": 175,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            71,
+            16,
+            7
+          ],
+          [
+            16,
+            28,
+            6
+          ],
+          [
+            2,
+            3,
+            26
+          ]
+        ],
+        "f1": [
+          0.776,
+          0.5773,
+          0.7429
+        ],
+        "macro_f1": 0.6987
+      },
+      "links": {
+        "predicted": 5,
+        "correct": 5,
+        "gold": 14,
+        "precision": 1.0,
+        "recall": 0.3571,
+        "f1": 0.5263
+      },
+      "weight_mae": 0.1766,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            64,
+            2,
+            5,
+            6,
+            3
+          ],
+          [
+            4,
+            1,
+            1,
+            4,
+            4
+          ],
+          [
+            11,
+            0,
+            8,
+            1,
+            1
+          ],
+          [
+            5,
+            0,
+            4,
+            15,
+            5
+          ],
+          [
+            2,
+            0,
+            1,
+            2,
+            26
+          ]
+        ],
+        "f1": [
+          0.7711,
+          0.1176,
+          0.4,
+          0.5263,
+          0.7429
+        ],
+        "macro_f1": 0.5116
+      }
+    }
+  },
+  "examples/public.eval.jsonl": {
+    "v0.2": {
+      "groups": 11,
+      "items": 118,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            27,
+            25,
+            5
+          ],
+          [
+            7,
+            26,
+            5
+          ],
+          [
+            3,
+            7,
+            13
+          ]
+        ],
+        "f1": [
+          0.5745,
+          0.5417,
+          0.5652
+        ],
+        "macro_f1": 0.5605
+      },
+      "links": {
+        "predicted": 19,
+        "correct": 2,
+        "gold": 7,
+        "precision": 0.1053,
+        "recall": 0.2857,
+        "f1": 0.1538
+      },
+      "weight_mae": 0.3229
+    },
+    "v0.3": {
+      "groups": 11,
+      "items": 118,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            23,
+            26,
+            8
+          ],
+          [
+            5,
+            26,
+            7
+          ],
+          [
+            0,
+            5,
+            18
+          ]
+        ],
+        "f1": [
+          0.5412,
+          0.5474,
+          0.6429
+        ],
+        "macro_f1": 0.5771
+      },
+      "links": {
+        "predicted": 6,
+        "correct": 0,
+        "gold": 7,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "weight_mae": 0.2839,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            18,
+            2,
+            20,
+            0,
+            5
+          ],
+          [
+            1,
+            2,
+            3,
+            3,
+            3
+          ],
+          [
+            2,
+            0,
+            13,
+            4,
+            1
+          ],
+          [
+            1,
+            2,
+            6,
+            3,
+            6
+          ],
+          [
+            0,
+            0,
+            3,
+            2,
+            18
+          ]
+        ],
+        "f1": [
+          0.5373,
+          0.2222,
+          0.4,
+          0.2,
+          0.6429
+        ],
+        "macro_f1": 0.4005
+      }
+    },
+    "v0.4": {
+      "groups": 11,
+      "items": 118,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            22,
+            27,
+            8
+          ],
+          [
+            5,
+            27,
+            6
+          ],
+          [
+            0,
+            5,
+            18
+          ]
+        ],
+        "f1": [
+          0.5238,
+          0.5567,
+          0.6545
+        ],
+        "macro_f1": 0.5784
+      },
+      "links": {
+        "predicted": 9,
+        "correct": 1,
+        "gold": 7,
+        "precision": 0.1111,
+        "recall": 0.1429,
+        "f1": 0.125
+      },
+      "weight_mae": 0.2797,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            16,
+            3,
+            18,
+            3,
+            5
+          ],
+          [
+            1,
+            2,
+            2,
+            4,
+            3
+          ],
+          [
+            2,
+            0,
+            13,
+            4,
+            1
+          ],
+          [
+            1,
+            2,
+            3,
+            7,
+            5
+          ],
+          [
+            0,
+            0,
+            2,
+            3,
+            18
+          ]
+        ],
+        "f1": [
+          0.4923,
+          0.2105,
+          0.4483,
+          0.359,
+          0.6545
+        ],
+        "macro_f1": 0.4329
+      }
+    },
+    "v0.5": {
+      "groups": 11,
+      "items": 118,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            45,
+            6,
+            6
+          ],
+          [
+            9,
+            22,
+            7
+          ],
+          [
+            1,
+            4,
+            18
+          ]
+        ],
+        "f1": [
+          0.8036,
+          0.6286,
+          0.6667
+        ],
+        "macro_f1": 0.6996
+      },
+      "links": {
+        "predicted": 7,
+        "correct": 1,
+        "gold": 7,
+        "precision": 0.1429,
+        "recall": 0.1429,
+        "f1": 0.1429
+      },
+      "weight_mae": 0.2551,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            34,
+            3,
+            3,
+            2,
+            3
+          ],
+          [
+            4,
+            4,
+            0,
+            1,
+            3
+          ],
+          [
+            3,
+            1,
+            11,
+            3,
+            2
+          ],
+          [
+            3,
+            2,
+            1,
+            7,
+            5
+          ],
+          [
+            1,
+            0,
+            1,
+            3,
+            18
+          ]
+        ],
+        "f1": [
+          0.7556,
+          0.3636,
+          0.6111,
+          0.4118,
+          0.6667
+        ],
+        "macro_f1": 0.5617
+      }
+    },
+    "v0.6": {
+      "groups": 11,
+      "items": 118,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            44,
+            6,
+            7
+          ],
+          [
+            7,
+            26,
+            5
+          ],
+          [
+            0,
+            3,
+            20
+          ]
+        ],
+        "f1": [
+          0.8148,
+          0.7123,
+          0.7273
+        ],
+        "macro_f1": 0.7515
+      },
+      "links": {
+        "predicted": 5,
+        "correct": 2,
+        "gold": 7,
+        "precision": 0.4,
+        "recall": 0.2857,
+        "f1": 0.3333
+      },
+      "weight_mae": 0.2339,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            36,
+            1,
+            3,
+            1,
+            4
+          ],
+          [
+            5,
+            2,
+            0,
+            2,
+            3
+          ],
+          [
+            4,
+            1,
+            7,
+            7,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            12,
+            4
+          ],
+          [
+            0,
+            0,
+            1,
+            2,
+            20
+          ]
+        ],
+        "f1": [
+          0.7912,
+          0.2353,
+          0.4516,
+          0.5714,
+          0.7273
+        ],
+        "macro_f1": 0.5554
+      }
+    },
+    "v0.6+nli": {
+      "groups": 11,
+      "items": 118,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            44,
+            6,
+            7
+          ],
+          [
+            7,
+            26,
+            5
+          ],
+          [
+            0,
+            3,
+            20
+          ]
+        ],
+        "f1": [
+          0.8148,
+          0.7123,
+          0.7273
+        ],
+        "macro_f1": 0.7515
+      },
+      "links": {
+        "predicted": 3,
+        "correct": 2,
+        "gold": 7,
+        "precision": 0.6667,
+        "recall": 0.2857,
+        "f1": 0.4
+      },
+      "weight_mae": 0.2153,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            36,
+            1,
+            3,
+            1,
+            4
+          ],
+          [
+            4,
+            3,
+            0,
+            2,
+            3
+          ],
+          [
+            4,
+            1,
+            7,
+            7,
+            1
+          ],
+          [
+            1,
+            1,
+            0,
+            12,
+            4
+          ],
+          [
+            0,
+            0,
+            1,
+            2,
+            20
+          ]
+        ],
+        "f1": [
+          0.8,
+          0.3333,
+          0.4516,
+          0.5714,
+          0.7273
+        ],
+        "macro_f1": 0.5767
+      }
+    }
+  },
+  "examples/grounds.eval.jsonl": {
+    "v0.2": {
+      "groups": 24,
+      "items": 195,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            65,
+            13,
+            0
+          ],
+          [
+            15,
+            64,
+            7
+          ],
+          [
+            3,
+            0,
+            28
+          ]
+        ],
+        "f1": [
+          0.8075,
+          0.7853,
+          0.8485
+        ],
+        "macro_f1": 0.8137
+      },
+      "links": {
+        "predicted": 28,
+        "correct": 21,
+        "gold": 32,
+        "precision": 0.75,
+        "recall": 0.6562,
+        "f1": 0.7
+      },
+      "weight_mae": 0.1856
+    },
+    "v0.3": {
+      "groups": 24,
+      "items": 195,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            68,
+            10,
+            0
+          ],
+          [
+            10,
+            60,
+            16
+          ],
+          [
+            1,
+            1,
+            29
+          ]
+        ],
+        "f1": [
+          0.8662,
+          0.7643,
+          0.7632
+        ],
+        "macro_f1": 0.7979
+      },
+      "links": {
+        "predicted": 20,
+        "correct": 17,
+        "gold": 32,
+        "precision": 0.85,
+        "recall": 0.5312,
+        "f1": 0.6538
+      },
+      "weight_mae": 0.1605,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            37,
+            0,
+            9,
+            0,
+            0
+          ],
+          [
+            3,
+            28,
+            0,
+            1,
+            0
+          ],
+          [
+            7,
+            1,
+            23,
+            3,
+            12
+          ],
+          [
+            0,
+            2,
+            3,
+            31,
+            4
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            29
+          ]
+        ],
+        "f1": [
+          0.7872,
+          0.8889,
+          0.5679,
+          0.8158,
+          0.7632
+        ],
+        "macro_f1": 0.7646
+      }
+    },
+    "v0.4": {
+      "groups": 24,
+      "items": 195,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            67,
+            11,
+            0
+          ],
+          [
+            11,
+            62,
+            13
+          ],
+          [
+            1,
+            2,
+            28
+          ]
+        ],
+        "f1": [
+          0.8535,
+          0.7702,
+          0.7778
+        ],
+        "macro_f1": 0.8005
+      },
+      "links": {
+        "predicted": 23,
+        "correct": 18,
+        "gold": 32,
+        "precision": 0.7826,
+        "recall": 0.5625,
+        "f1": 0.6545
+      },
+      "weight_mae": 0.1651,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            37,
+            0,
+            9,
+            0,
+            0
+          ],
+          [
+            3,
+            27,
+            0,
+            2,
+            0
+          ],
+          [
+            8,
+            1,
+            23,
+            5,
+            9
+          ],
+          [
+            0,
+            2,
+            3,
+            31,
+            4
+          ],
+          [
+            1,
+            0,
+            0,
+            2,
+            28
+          ]
+        ],
+        "f1": [
+          0.7789,
+          0.871,
+          0.5679,
+          0.775,
+          0.7778
+        ],
+        "macro_f1": 0.7541
+      }
+    },
+    "v0.5": {
+      "groups": 24,
+      "items": 195,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            71,
+            7,
+            0
+          ],
+          [
+            10,
+            66,
+            10
+          ],
+          [
+            1,
+            3,
+            27
+          ]
+        ],
+        "f1": [
+          0.8875,
+          0.8148,
+          0.7941
+        ],
+        "macro_f1": 0.8321
+      },
+      "links": {
+        "predicted": 22,
+        "correct": 16,
+        "gold": 32,
+        "precision": 0.7273,
+        "recall": 0.5,
+        "f1": 0.5926
+      },
+      "weight_mae": 0.1544,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            39,
+            0,
+            7,
+            0,
+            0
+          ],
+          [
+            3,
+            29,
+            0,
+            0,
+            0
+          ],
+          [
+            6,
+            1,
+            30,
+            1,
+            8
+          ],
+          [
+            1,
+            2,
+            4,
+            31,
+            2
+          ],
+          [
+            1,
+            0,
+            0,
+            3,
+            27
+          ]
+        ],
+        "f1": [
+          0.8125,
+          0.9062,
+          0.6897,
+          0.8267,
+          0.7941
+        ],
+        "macro_f1": 0.8058
+      },
+      "support": {
+        "opinions": 67,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              5,
+              2,
+              12
+            ],
+            [
+              0,
+              7,
+              15
+            ],
+            [
+              1,
+              1,
+              24
+            ]
+          ],
+          "f1": [
+            0.4,
+            0.4375,
+            0.6234
+          ],
+          "macro_f1": 0.487
+        },
+        "conditional_links": {
+          "predicted": 16,
+          "correct": 12,
+          "gold": 41,
+          "precision": 0.75,
+          "recall": 0.2927,
+          "f1": 0.4211
+        },
+        "end_to_end_links": {
+          "predicted": 10,
+          "correct": 6,
+          "gold": 41,
+          "precision": 0.6,
+          "recall": 0.1463,
+          "f1": 0.2353
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 8,
+              "correct": 7,
+              "gold": 25,
+              "precision": 0.875,
+              "recall": 0.28,
+              "f1": 0.4242
+            },
+            "end_to_end_links": {
+              "predicted": 8,
+              "correct": 5,
+              "gold": 25,
+              "precision": 0.625,
+              "recall": 0.2,
+              "f1": 0.303
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 8,
+              "correct": 5,
+              "gold": 16,
+              "precision": 0.625,
+              "recall": 0.3125,
+              "f1": 0.4167
+            },
+            "end_to_end_links": {
+              "predicted": 2,
+              "correct": 1,
+              "gold": 16,
+              "precision": 0.5,
+              "recall": 0.0625,
+              "f1": 0.1111
+            }
+          }
+        }
+      }
+    },
+    "v0.6": {
+      "groups": 24,
+      "items": 195,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            72,
+            6,
+            0
+          ],
+          [
+            10,
+            66,
+            10
+          ],
+          [
+            3,
+            3,
+            25
+          ]
+        ],
+        "f1": [
+          0.8834,
+          0.8199,
+          0.7576
+        ],
+        "macro_f1": 0.8203
+      },
+      "links": {
+        "predicted": 23,
+        "correct": 20,
+        "gold": 32,
+        "precision": 0.8696,
+        "recall": 0.625,
+        "f1": 0.7273
+      },
+      "weight_mae": 0.1554,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            40,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            4,
+            28,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            1,
+            29,
+            1,
+            8
+          ],
+          [
+            1,
+            1,
+            3,
+            33,
+            2
+          ],
+          [
+            3,
+            0,
+            0,
+            3,
+            25
+          ]
+        ],
+        "f1": [
+          0.7921,
+          0.9032,
+          0.6905,
+          0.8571,
+          0.7576
+        ],
+        "macro_f1": 0.8001
+      },
+      "support": {
+        "opinions": 67,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              17,
+              1,
+              1
+            ],
+            [
+              0,
+              21,
+              1
+            ],
+            [
+              2,
+              1,
+              23
+            ]
+          ],
+          "f1": [
+            0.8947,
+            0.9333,
+            0.902
+          ],
+          "macro_f1": 0.91
+        },
+        "conditional_links": {
+          "predicted": 42,
+          "correct": 38,
+          "gold": 41,
+          "precision": 0.9048,
+          "recall": 0.9268,
+          "f1": 0.9157
+        },
+        "end_to_end_links": {
+          "predicted": 36,
+          "correct": 30,
+          "gold": 41,
+          "precision": 0.8333,
+          "recall": 0.7317,
+          "f1": 0.7792
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 25,
+              "correct": 24,
+              "gold": 25,
+              "precision": 0.96,
+              "recall": 0.96,
+              "f1": 0.96
+            },
+            "end_to_end_links": {
+              "predicted": 27,
+              "correct": 23,
+              "gold": 25,
+              "precision": 0.8519,
+              "recall": 0.92,
+              "f1": 0.8846
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 17,
+              "correct": 14,
+              "gold": 16,
+              "precision": 0.8235,
+              "recall": 0.875,
+              "f1": 0.8485
+            },
+            "end_to_end_links": {
+              "predicted": 9,
+              "correct": 7,
+              "gold": 16,
+              "precision": 0.7778,
+              "recall": 0.4375,
+              "f1": 0.56
+            }
+          }
+        }
+      }
+    },
+    "v0.6+nli": {
+      "groups": 24,
+      "items": 195,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            72,
+            6,
+            0
+          ],
+          [
+            11,
+            65,
+            10
+          ],
+          [
+            3,
+            3,
+            25
+          ]
+        ],
+        "f1": [
+          0.878,
+          0.8125,
+          0.7576
+        ],
+        "macro_f1": 0.816
+      },
+      "links": {
+        "predicted": 14,
+        "correct": 14,
+        "gold": 32,
+        "precision": 1.0,
+        "recall": 0.4375,
+        "f1": 0.6087
+      },
+      "weight_mae": 0.1728,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            40,
+            0,
+            6,
+            0,
+            0
+          ],
+          [
+            4,
+            28,
+            0,
+            0,
+            0
+          ],
+          [
+            8,
+            1,
+            28,
+            1,
+            8
+          ],
+          [
+            1,
+            1,
+            3,
+            33,
+            2
+          ],
+          [
+            3,
+            0,
+            0,
+            3,
+            25
+          ]
+        ],
+        "f1": [
+          0.7843,
+          0.9032,
+          0.6747,
+          0.8571,
+          0.7576
+        ],
+        "macro_f1": 0.7954
+      },
+      "support": {
+        "opinions": 67,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              17,
+              1,
+              1
+            ],
+            [
+              0,
+              21,
+              1
+            ],
+            [
+              2,
+              1,
+              23
+            ]
+          ],
+          "f1": [
+            0.8947,
+            0.9333,
+            0.902
+          ],
+          "macro_f1": 0.91
+        },
+        "conditional_links": {
+          "predicted": 42,
+          "correct": 38,
+          "gold": 41,
+          "precision": 0.9048,
+          "recall": 0.9268,
+          "f1": 0.9157
+        },
+        "end_to_end_links": {
+          "predicted": 37,
+          "correct": 30,
+          "gold": 41,
+          "precision": 0.8108,
+          "recall": 0.7317,
+          "f1": 0.7692
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 25,
+              "correct": 24,
+              "gold": 25,
+              "precision": 0.96,
+              "recall": 0.96,
+              "f1": 0.96
+            },
+            "end_to_end_links": {
+              "predicted": 28,
+              "correct": 23,
+              "gold": 25,
+              "precision": 0.8214,
+              "recall": 0.92,
+              "f1": 0.8679
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 17,
+              "correct": 14,
+              "gold": 16,
+              "precision": 0.8235,
+              "recall": 0.875,
+              "f1": 0.8485
+            },
+            "end_to_end_links": {
+              "predicted": 9,
+              "correct": 7,
+              "gold": 16,
+              "precision": 0.7778,
+              "recall": 0.4375,
+              "f1": 0.56
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples/context.eval.jsonl": {
+    "v0.2": {
+      "groups": 26,
+      "items": 235,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            81,
+            14,
+            0
+          ],
+          [
+            12,
+            80,
+            2
+          ],
+          [
+            3,
+            2,
+            41
+          ]
+        ],
+        "f1": [
+          0.8482,
+          0.8421,
+          0.9213
+        ],
+        "macro_f1": 0.8705
+      },
+      "links": {
+        "predicted": 58,
+        "correct": 34,
+        "gold": 57,
+        "precision": 0.5862,
+        "recall": 0.5965,
+        "f1": 0.5913
+      },
+      "weight_mae": 0.2289
+    },
+    "v0.3": {
+      "groups": 26,
+      "items": 235,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            86,
+            6,
+            3
+          ],
+          [
+            5,
+            80,
+            9
+          ],
+          [
+            5,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.9005,
+          0.8889,
+          0.8283
+        ],
+        "macro_f1": 0.8726
+      },
+      "links": {
+        "predicted": 34,
+        "correct": 26,
+        "gold": 57,
+        "precision": 0.7647,
+        "recall": 0.4561,
+        "f1": 0.5714
+      },
+      "weight_mae": 0.2047,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            46,
+            0,
+            1,
+            0,
+            1
+          ],
+          [
+            9,
+            31,
+            3,
+            2,
+            2
+          ],
+          [
+            2,
+            0,
+            43,
+            2,
+            0
+          ],
+          [
+            2,
+            1,
+            5,
+            30,
+            9
+          ],
+          [
+            4,
+            1,
+            0,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.8288,
+          0.775,
+          0.8687,
+          0.7407,
+          0.8283
+        ],
+        "macro_f1": 0.8083
+      }
+    },
+    "v0.4": {
+      "groups": 26,
+      "items": 235,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            84,
+            7,
+            4
+          ],
+          [
+            4,
+            83,
+            7
+          ],
+          [
+            5,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.8936,
+          0.9022,
+          0.8367
+        ],
+        "macro_f1": 0.8775
+      },
+      "links": {
+        "predicted": 37,
+        "correct": 27,
+        "gold": 57,
+        "precision": 0.7297,
+        "recall": 0.4737,
+        "f1": 0.5745
+      },
+      "weight_mae": 0.2111,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            45,
+            2,
+            0,
+            0,
+            1
+          ],
+          [
+            10,
+            27,
+            2,
+            5,
+            3
+          ],
+          [
+            2,
+            0,
+            43,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            4,
+            34,
+            7
+          ],
+          [
+            4,
+            1,
+            0,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.8182,
+          0.6923,
+          0.8958,
+          0.7727,
+          0.8367
+        ],
+        "macro_f1": 0.8032
+      }
+    },
+    "v0.5": {
+      "groups": 26,
+      "items": 235,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            89,
+            4,
+            2
+          ],
+          [
+            5,
+            84,
+            5
+          ],
+          [
+            4,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.9223,
+          0.918,
+          0.8723
+        ],
+        "macro_f1": 0.9042
+      },
+      "links": {
+        "predicted": 32,
+        "correct": 29,
+        "gold": 57,
+        "precision": 0.9062,
+        "recall": 0.5088,
+        "f1": 0.6517
+      },
+      "weight_mae": 0.1664,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            43,
+            3,
+            1,
+            0,
+            1
+          ],
+          [
+            4,
+            39,
+            0,
+            3,
+            1
+          ],
+          [
+            3,
+            0,
+            42,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            39,
+            5
+          ],
+          [
+            3,
+            1,
+            1,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.8431,
+          0.8571,
+          0.913,
+          0.8571,
+          0.8723
+        ],
+        "macro_f1": 0.8686
+      }
+    },
+    "v0.6": {
+      "groups": 26,
+      "items": 235,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            87,
+            6,
+            2
+          ],
+          [
+            8,
+            81,
+            5
+          ],
+          [
+            4,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.8969,
+          0.8901,
+          0.8723
+        ],
+        "macro_f1": 0.8865
+      },
+      "links": {
+        "predicted": 32,
+        "correct": 28,
+        "gold": 57,
+        "precision": 0.875,
+        "recall": 0.4912,
+        "f1": 0.6292
+      },
+      "weight_mae": 0.183,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            44,
+            2,
+            1,
+            0,
+            1
+          ],
+          [
+            6,
+            35,
+            0,
+            5,
+            1
+          ],
+          [
+            5,
+            0,
+            40,
+            2,
+            0
+          ],
+          [
+            2,
+            1,
+            2,
+            37,
+            5
+          ],
+          [
+            3,
+            1,
+            1,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.8148,
+          0.814,
+          0.8791,
+          0.8132,
+          0.8723
+        ],
+        "macro_f1": 0.8387
+      }
+    },
+    "v0.6+nli": {
+      "groups": 26,
+      "items": 235,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            87,
+            6,
+            2
+          ],
+          [
+            8,
+            81,
+            5
+          ],
+          [
+            4,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.8969,
+          0.8901,
+          0.8723
+        ],
+        "macro_f1": 0.8865
+      },
+      "links": {
+        "predicted": 22,
+        "correct": 20,
+        "gold": 57,
+        "precision": 0.9091,
+        "recall": 0.3509,
+        "f1": 0.5063
+      },
+      "weight_mae": 0.2064,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            44,
+            2,
+            1,
+            0,
+            1
+          ],
+          [
+            6,
+            35,
+            0,
+            5,
+            1
+          ],
+          [
+            5,
+            0,
+            39,
+            3,
+            0
+          ],
+          [
+            2,
+            1,
+            1,
+            38,
+            5
+          ],
+          [
+            3,
+            1,
+            1,
+            0,
+            41
+          ]
+        ],
+        "f1": [
+          0.8148,
+          0.814,
+          0.8764,
+          0.8172,
+          0.8723
+        ],
+        "macro_f1": 0.8389
+      }
+    }
+  },
+  "examples/reasoning.eval.jsonl": {
+    "v0.2": {
+      "groups": 26,
+      "items": 234,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            70,
+            19,
+            1
+          ],
+          [
+            16,
+            76,
+            4
+          ],
+          [
+            2,
+            3,
+            43
+          ]
+        ],
+        "f1": [
+          0.7865,
+          0.7835,
+          0.8958
+        ],
+        "macro_f1": 0.822
+      },
+      "links": {
+        "predicted": 43,
+        "correct": 37,
+        "gold": 52,
+        "precision": 0.8605,
+        "recall": 0.7115,
+        "f1": 0.7789
+      },
+      "weight_mae": 0.1889
+    },
+    "v0.3": {
+      "groups": 26,
+      "items": 234,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            78,
+            11,
+            1
+          ],
+          [
+            8,
+            82,
+            6
+          ],
+          [
+            0,
+            1,
+            47
+          ]
+        ],
+        "f1": [
+          0.8864,
+          0.8632,
+          0.9216
+        ],
+        "macro_f1": 0.8904
+      },
+      "links": {
+        "predicted": 34,
+        "correct": 30,
+        "gold": 52,
+        "precision": 0.8824,
+        "recall": 0.5769,
+        "f1": 0.6977
+      },
+      "weight_mae": 0.1603,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            30,
+            2,
+            10,
+            0,
+            0
+          ],
+          [
+            4,
+            42,
+            1,
+            0,
+            1
+          ],
+          [
+            3,
+            3,
+            28,
+            9,
+            4
+          ],
+          [
+            2,
+            0,
+            5,
+            40,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            47
+          ]
+        ],
+        "f1": [
+          0.7407,
+          0.8842,
+          0.6154,
+          0.8081,
+          0.9216
+        ],
+        "macro_f1": 0.794
+      }
+    },
+    "v0.4": {
+      "groups": 26,
+      "items": 234,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            80,
+            10,
+            0
+          ],
+          [
+            5,
+            88,
+            3
+          ],
+          [
+            0,
+            1,
+            47
+          ]
+        ],
+        "f1": [
+          0.9143,
+          0.9026,
+          0.9592
+        ],
+        "macro_f1": 0.9253
+      },
+      "links": {
+        "predicted": 37,
+        "correct": 32,
+        "gold": 52,
+        "precision": 0.8649,
+        "recall": 0.6154,
+        "f1": 0.7191
+      },
+      "weight_mae": 0.15,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            30,
+            3,
+            9,
+            0,
+            0
+          ],
+          [
+            5,
+            42,
+            0,
+            1,
+            0
+          ],
+          [
+            3,
+            1,
+            34,
+            7,
+            2
+          ],
+          [
+            1,
+            0,
+            5,
+            42,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            47
+          ]
+        ],
+        "f1": [
+          0.7407,
+          0.8936,
+          0.7158,
+          0.84,
+          0.9592
+        ],
+        "macro_f1": 0.8299
+      }
+    },
+    "v0.5": {
+      "groups": 26,
+      "items": 234,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            86,
+            4,
+            0
+          ],
+          [
+            7,
+            87,
+            2
+          ],
+          [
+            0,
+            1,
+            47
+          ]
+        ],
+        "f1": [
+          0.9399,
+          0.9255,
+          0.9691
+        ],
+        "macro_f1": 0.9448
+      },
+      "links": {
+        "predicted": 39,
+        "correct": 34,
+        "gold": 52,
+        "precision": 0.8718,
+        "recall": 0.6538,
+        "f1": 0.7473
+      },
+      "weight_mae": 0.1321,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            34,
+            4,
+            4,
+            0,
+            0
+          ],
+          [
+            2,
+            46,
+            0,
+            0,
+            0
+          ],
+          [
+            2,
+            3,
+            37,
+            3,
+            2
+          ],
+          [
+            2,
+            0,
+            6,
+            41,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            47
+          ]
+        ],
+        "f1": [
+          0.8293,
+          0.9109,
+          0.7872,
+          0.8723,
+          0.9691
+        ],
+        "macro_f1": 0.8738
+      },
+      "support": {
+        "opinions": 69,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              20,
+              0,
+              1
+            ],
+            [
+              0,
+              23,
+              0
+            ],
+            [
+              0,
+              0,
+              25
+            ]
+          ],
+          "f1": [
+            0.9756,
+            1.0,
+            0.9804
+          ],
+          "macro_f1": 0.9853
+        },
+        "conditional_links": {
+          "predicted": 43,
+          "correct": 43,
+          "gold": 44,
+          "precision": 1.0,
+          "recall": 0.9773,
+          "f1": 0.9885
+        },
+        "end_to_end_links": {
+          "predicted": 39,
+          "correct": 34,
+          "gold": 44,
+          "precision": 0.8718,
+          "recall": 0.7727,
+          "f1": 0.8193
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 27,
+              "correct": 27,
+              "gold": 27,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "end_to_end_links": {
+              "predicted": 25,
+              "correct": 22,
+              "gold": 27,
+              "precision": 0.88,
+              "recall": 0.8148,
+              "f1": 0.8462
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 16,
+              "correct": 16,
+              "gold": 17,
+              "precision": 1.0,
+              "recall": 0.9412,
+              "f1": 0.9697
+            },
+            "end_to_end_links": {
+              "predicted": 14,
+              "correct": 12,
+              "gold": 17,
+              "precision": 0.8571,
+              "recall": 0.7059,
+              "f1": 0.7742
+            }
+          }
+        }
+      }
+    },
+    "v0.6": {
+      "groups": 26,
+      "items": 234,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            84,
+            6,
+            0
+          ],
+          [
+            6,
+            88,
+            2
+          ],
+          [
+            0,
+            2,
+            46
+          ]
+        ],
+        "f1": [
+          0.9333,
+          0.9167,
+          0.9583
+        ],
+        "macro_f1": 0.9361
+      },
+      "links": {
+        "predicted": 36,
+        "correct": 34,
+        "gold": 52,
+        "precision": 0.9444,
+        "recall": 0.6538,
+        "f1": 0.7727
+      },
+      "weight_mae": 0.1209,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            34,
+            3,
+            5,
+            0,
+            0
+          ],
+          [
+            2,
+            45,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            3,
+            37,
+            4,
+            2
+          ],
+          [
+            2,
+            0,
+            4,
+            43,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            46
+          ]
+        ],
+        "f1": [
+          0.8395,
+          0.9091,
+          0.7872,
+          0.8776,
+          0.9583
+        ],
+        "macro_f1": 0.8743
+      },
+      "support": {
+        "opinions": 69,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              20,
+              1,
+              0
+            ],
+            [
+              0,
+              23,
+              0
+            ],
+            [
+              0,
+              0,
+              25
+            ]
+          ],
+          "f1": [
+            0.9756,
+            0.9787,
+            1.0
+          ],
+          "macro_f1": 0.9848
+        },
+        "conditional_links": {
+          "predicted": 44,
+          "correct": 43,
+          "gold": 44,
+          "precision": 0.9773,
+          "recall": 0.9773,
+          "f1": 0.9773
+        },
+        "end_to_end_links": {
+          "predicted": 46,
+          "correct": 39,
+          "gold": 44,
+          "precision": 0.8478,
+          "recall": 0.8864,
+          "f1": 0.8667
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 28,
+              "correct": 27,
+              "gold": 27,
+              "precision": 0.9643,
+              "recall": 1.0,
+              "f1": 0.9818
+            },
+            "end_to_end_links": {
+              "predicted": 29,
+              "correct": 24,
+              "gold": 27,
+              "precision": 0.8276,
+              "recall": 0.8889,
+              "f1": 0.8571
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 16,
+              "correct": 16,
+              "gold": 17,
+              "precision": 1.0,
+              "recall": 0.9412,
+              "f1": 0.9697
+            },
+            "end_to_end_links": {
+              "predicted": 17,
+              "correct": 15,
+              "gold": 17,
+              "precision": 0.8824,
+              "recall": 0.8824,
+              "f1": 0.8824
+            }
+          }
+        }
+      }
+    },
+    "v0.6+nli": {
+      "groups": 26,
+      "items": 234,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            84,
+            6,
+            0
+          ],
+          [
+            5,
+            89,
+            2
+          ],
+          [
+            0,
+            2,
+            46
+          ]
+        ],
+        "f1": [
+          0.9385,
+          0.9223,
+          0.9583
+        ],
+        "macro_f1": 0.9397
+      },
+      "links": {
+        "predicted": 24,
+        "correct": 24,
+        "gold": 52,
+        "precision": 1.0,
+        "recall": 0.4615,
+        "f1": 0.6316
+      },
+      "weight_mae": 0.1543,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            34,
+            3,
+            5,
+            0,
+            0
+          ],
+          [
+            2,
+            45,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            2,
+            38,
+            4,
+            2
+          ],
+          [
+            2,
+            0,
+            3,
+            44,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            1,
+            46
+          ]
+        ],
+        "f1": [
+          0.8395,
+          0.9184,
+          0.8085,
+          0.8889,
+          0.9583
+        ],
+        "macro_f1": 0.8827
+      },
+      "support": {
+        "opinions": 69,
+        "conditional_types": {
+          "order": [
+            "evidence",
+            "reason",
+            "none"
+          ],
+          "confusion": [
+            [
+              20,
+              1,
+              0
+            ],
+            [
+              0,
+              23,
+              0
+            ],
+            [
+              0,
+              0,
+              25
+            ]
+          ],
+          "f1": [
+            0.9756,
+            0.9787,
+            1.0
+          ],
+          "macro_f1": 0.9848
+        },
+        "conditional_links": {
+          "predicted": 44,
+          "correct": 43,
+          "gold": 44,
+          "precision": 0.9773,
+          "recall": 0.9773,
+          "f1": 0.9773
+        },
+        "end_to_end_links": {
+          "predicted": 49,
+          "correct": 41,
+          "gold": 44,
+          "precision": 0.8367,
+          "recall": 0.9318,
+          "f1": 0.8817
+        },
+        "by_source": {
+          "inline": {
+            "conditional_links": {
+              "predicted": 28,
+              "correct": 27,
+              "gold": 27,
+              "precision": 0.9643,
+              "recall": 1.0,
+              "f1": 0.9818
+            },
+            "end_to_end_links": {
+              "predicted": 32,
+              "correct": 26,
+              "gold": 27,
+              "precision": 0.8125,
+              "recall": 0.963,
+              "f1": 0.8814
+            }
+          },
+          "context": {
+            "conditional_links": {
+              "predicted": 16,
+              "correct": 16,
+              "gold": 17,
+              "precision": 1.0,
+              "recall": 0.9412,
+              "f1": 0.9697
+            },
+            "end_to_end_links": {
+              "predicted": 17,
+              "correct": 15,
+              "gold": 17,
+              "precision": 0.8824,
+              "recall": 0.8824,
+              "f1": 0.8824
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples/semantic.eval.jsonl": {
+    "v0.2": {
+      "groups": 12,
+      "items": 108,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            47,
+            2,
+            1
+          ],
+          [
+            5,
+            18,
+            2
+          ],
+          [
+            1,
+            0,
+            32
+          ]
+        ],
+        "f1": [
+          0.9126,
+          0.8,
+          0.9412
+        ],
+        "macro_f1": 0.8846
+      },
+      "links": {
+        "predicted": 19,
+        "correct": 12,
+        "gold": 18,
+        "precision": 0.6316,
+        "recall": 0.6667,
+        "f1": 0.6486
+      }
+    },
+    "v0.3": {
+      "groups": 12,
+      "items": 108,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            47,
+            2,
+            1
+          ],
+          [
+            2,
+            21,
+            2
+          ],
+          [
+            0,
+            0,
+            33
+          ]
+        ],
+        "f1": [
+          0.9495,
+          0.875,
+          0.9565
+        ],
+        "macro_f1": 0.927
+      },
+      "links": {
+        "predicted": 15,
+        "correct": 13,
+        "gold": 18,
+        "precision": 0.8667,
+        "recall": 0.7222,
+        "f1": 0.7879
+      }
+    },
+    "v0.4": {
+      "groups": 12,
+      "items": 108,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            48,
+            1,
+            1
+          ],
+          [
+            0,
+            24,
+            1
+          ],
+          [
+            0,
+            0,
+            33
+          ]
+        ],
+        "f1": [
+          0.9796,
+          0.96,
+          0.9706
+        ],
+        "macro_f1": 0.9701
+      },
+      "links": {
+        "predicted": 18,
+        "correct": 15,
+        "gold": 18,
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333
+      }
+    },
+    "v0.5": {
+      "groups": 12,
+      "items": 108,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            48,
+            1,
+            1
+          ],
+          [
+            3,
+            22,
+            0
+          ],
+          [
+            2,
+            2,
+            29
+          ]
+        ],
+        "f1": [
+          0.932,
+          0.88,
+          0.9206
+        ],
+        "macro_f1": 0.9109
+      },
+      "links": {
+        "predicted": 18,
+        "correct": 15,
+        "gold": 18,
+        "precision": 0.8333,
+        "recall": 0.8333,
+        "f1": 0.8333
+      }
+    },
+    "v0.6": {
+      "groups": 12,
+      "items": 108,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            49,
+            1,
+            0
+          ],
+          [
+            3,
+            22,
+            0
+          ],
+          [
+            2,
+            2,
+            29
+          ]
+        ],
+        "f1": [
+          0.9423,
+          0.88,
+          0.9355
+        ],
+        "macro_f1": 0.9193
+      },
+      "links": {
+        "predicted": 19,
+        "correct": 15,
+        "gold": 18,
+        "precision": 0.7895,
+        "recall": 0.8333,
+        "f1": 0.8108
+      }
+    },
+    "v0.6+nli": {
+      "groups": 12,
+      "items": 108,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            49,
+            1,
+            0
+          ],
+          [
+            3,
+            22,
+            0
+          ],
+          [
+            2,
+            2,
+            29
+          ]
+        ],
+        "f1": [
+          0.9423,
+          0.88,
+          0.9355
+        ],
+        "macro_f1": 0.9193
+      },
+      "links": {
+        "predicted": 15,
+        "correct": 12,
+        "gold": 18,
+        "precision": 0.8,
+        "recall": 0.6667,
+        "f1": 0.7273
+      }
+    }
+  },
+  "examples/value.eval.jsonl": {
+    "v0.2": {
+      "groups": 24,
+      "items": 222,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            80,
+            14,
+            1
+          ],
+          [
+            14,
+            64,
+            6
+          ],
+          [
+            1,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.8421,
+          0.7853,
+          0.9011
+        ],
+        "macro_f1": 0.8428
+      },
+      "links": {
+        "predicted": 57,
+        "correct": 32,
+        "gold": 55,
+        "precision": 0.5614,
+        "recall": 0.5818,
+        "f1": 0.5714
+      },
+      "weight_mae": 0.2027
+    },
+    "v0.3": {
+      "groups": 24,
+      "items": 222,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            90,
+            5,
+            0
+          ],
+          [
+            4,
+            73,
+            7
+          ],
+          [
+            0,
+            1,
+            42
+          ]
+        ],
+        "f1": [
+          0.9524,
+          0.8957,
+          0.913
+        ],
+        "macro_f1": 0.9204
+      },
+      "links": {
+        "predicted": 40,
+        "correct": 34,
+        "gold": 55,
+        "precision": 0.85,
+        "recall": 0.6182,
+        "f1": 0.7158
+      },
+      "weight_mae": 0.1437,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            45,
+            1,
+            1,
+            0,
+            0
+          ],
+          [
+            9,
+            35,
+            0,
+            4,
+            0
+          ],
+          [
+            1,
+            0,
+            38,
+            1,
+            1
+          ],
+          [
+            2,
+            1,
+            2,
+            32,
+            6
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            42
+          ]
+        ],
+        "f1": [
+          0.8654,
+          0.8235,
+          0.9268,
+          0.7901,
+          0.913
+        ],
+        "macro_f1": 0.8638
+      }
+    },
+    "v0.4": {
+      "groups": 24,
+      "items": 222,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            89,
+            6,
+            0
+          ],
+          [
+            2,
+            76,
+            6
+          ],
+          [
+            0,
+            1,
+            42
+          ]
+        ],
+        "f1": [
+          0.957,
+          0.9102,
+          0.9231
+        ],
+        "macro_f1": 0.9301
+      },
+      "links": {
+        "predicted": 49,
+        "correct": 38,
+        "gold": 55,
+        "precision": 0.7755,
+        "recall": 0.6909,
+        "f1": 0.7308
+      },
+      "weight_mae": 0.1423,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            46,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            7,
+            35,
+            0,
+            6,
+            0
+          ],
+          [
+            1,
+            0,
+            38,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            37,
+            5
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            42
+          ]
+        ],
+        "f1": [
+          0.902,
+          0.8333,
+          0.962,
+          0.8409,
+          0.9231
+        ],
+        "macro_f1": 0.8923
+      }
+    },
+    "v0.5": {
+      "groups": 24,
+      "items": 222,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            94,
+            1,
+            0
+          ],
+          [
+            5,
+            78,
+            1
+          ],
+          [
+            0,
+            1,
+            42
+          ]
+        ],
+        "f1": [
+          0.9691,
+          0.9512,
+          0.9767
+        ],
+        "macro_f1": 0.9657
+      },
+      "links": {
+        "predicted": 43,
+        "correct": 41,
+        "gold": 55,
+        "precision": 0.9535,
+        "recall": 0.7455,
+        "f1": 0.8367
+      },
+      "weight_mae": 0.0685,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            46,
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            43,
+            0,
+            1,
+            0
+          ],
+          [
+            3,
+            0,
+            38,
+            0,
+            0
+          ],
+          [
+            2,
+            0,
+            1,
+            39,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            42
+          ]
+        ],
+        "f1": [
+          0.902,
+          0.9348,
+          0.95,
+          0.9286,
+          0.9767
+        ],
+        "macro_f1": 0.9384
+      }
+    },
+    "v0.6": {
+      "groups": 24,
+      "items": 222,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            94,
+            0,
+            1
+          ],
+          [
+            5,
+            78,
+            1
+          ],
+          [
+            1,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.9641,
+          0.9571,
+          0.9535
+        ],
+        "macro_f1": 0.9582
+      },
+      "links": {
+        "predicted": 37,
+        "correct": 35,
+        "gold": 55,
+        "precision": 0.9459,
+        "recall": 0.6364,
+        "f1": 0.7609
+      },
+      "weight_mae": 0.0914,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            47,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            5,
+            42,
+            0,
+            0,
+            1
+          ],
+          [
+            5,
+            0,
+            36,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            41,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.8952,
+          0.9333,
+          0.9231,
+          0.9647,
+          0.9535
+        ],
+        "macro_f1": 0.934
+      }
+    },
+    "v0.6+nli": {
+      "groups": 24,
+      "items": 222,
+      "kinds": {
+        "order": [
+          "fact",
+          "opinion",
+          "other"
+        ],
+        "confusion": [
+          [
+            93,
+            1,
+            1
+          ],
+          [
+            6,
+            77,
+            1
+          ],
+          [
+            1,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.9538,
+          0.9448,
+          0.9535
+        ],
+        "macro_f1": 0.9507
+      },
+      "links": {
+        "predicted": 27,
+        "correct": 25,
+        "gold": 55,
+        "precision": 0.9259,
+        "recall": 0.4545,
+        "f1": 0.6098
+      },
+      "weight_mae": 0.1284,
+      "roles": {
+        "order": [
+          "evidence",
+          "action",
+          "insight",
+          "proposal",
+          "other"
+        ],
+        "confusion": [
+          [
+            47,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            42,
+            1,
+            0,
+            1
+          ],
+          [
+            5,
+            1,
+            35,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            41,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            1,
+            41
+          ]
+        ],
+        "f1": [
+          0.9038,
+          0.9231,
+          0.8974,
+          0.9647,
+          0.9535
+        ],
+        "macro_f1": 0.9285
+      }
+    }
+  }
+}

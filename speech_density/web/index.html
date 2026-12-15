@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>声析 v0.5 · 语音信息密度检测器</title>
+    <title>声析 v0.6 · 语音信息密度检测器</title>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
@@ -13,7 +13,7 @@
       <div class="wrap nav">
         <div class="brand">
           <img src="mark.svg" width="35" alt="" /><strong>声析</strong
-          ><span>语音信息密度检测器 <small>v0.5</small></span>
+          ><span>语音信息密度检测器 <small>v0.6</small></span>
         </div>
         <nav>
           <button id="status" class="bare"><i class="dot"></i><span>检查模型</span></button>
@@ -124,7 +124,14 @@
           <div class="sectionTitle">
             <i data-i="list"></i>
             <h2>分段转写</h2>
-            <span class="count" id="count">0</span>
+            <span class="count" id="count" title="当前显示的段落数">0</span>
+            <div class="switch" id="scope" role="group" aria-label="筛选语义分句" hidden>
+              <button data-scope="all" aria-pressed="true">全部 <span></span></button>
+              <button data-scope="repeat" aria-pressed="false">只看复述 <span></span></button>
+              <button data-scope="support" aria-pressed="false" title="只看找到理由或证据的观点">
+                只看依据 <span></span>
+              </button>
+            </div>
             <div class="filter">
               <select id="filter" aria-label="筛选说话人">
                 <option value="">全部说话人</option></select

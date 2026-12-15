@@ -2,11 +2,10 @@
 
 from collections import defaultdict
 
-from . import value
+from . import grounds, meeting, support, value
 from .review import Correction
 from .scoring import VERSION, score
 from .semantic import SemanticSession, summarize
-from .support import enrich
 
 
 def _summary(turns, model, rows=None, version=None):
@@ -35,7 +34,8 @@ def build_report(
     session = session or SemanticSession()
     all_rows = session.report_rows(turns, corrections)
     if all_rows is not None and session.version == value.VERSION:
-        all_rows = enrich(all_rows, turns)
+        detector = grounds if isinstance(session.weights, meeting.Weights) else support
+        all_rows = detector.enrich(all_rows, turns)
     groups = defaultdict(list)
     segments = []
     for index, turn in enumerate(turns):

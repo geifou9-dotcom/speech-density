@@ -1,6 +1,7 @@
 """Launch the single-user UI."""
 
 import argparse
+import os
 
 import uvicorn
 
@@ -10,6 +11,13 @@ def main():
     parser.add_argument("--host", default="127.0.0.1", help="监听地址，默认仅本机可访问")
     parser.add_argument("--port", type=int, default=3000)
     args = parser.parse_args()
+    if os.getenv("SPEECH_DENSITY_NLI") == "1":
+        from .semantic import SemanticSession
+
+        try:
+            SemanticSession()
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
     uvicorn.run(
         "speech_density.server:app",
         host=args.host,

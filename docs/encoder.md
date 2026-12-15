@@ -11,6 +11,7 @@
 | `python -m speech_density.models` | [语音模型](audio.md)和语义编码器 | 约 216 MB | 约 293 MB |
 | `python -m speech_density.models --audio-only` | 仅转写、语音检测和说话人模型 | 约 192 MB | 约 269 MB |
 | `python -m speech_density.models --semantic-only` | 仅语义编码器和分词器 | 约 24.45 MB | 约 24.45 MB |
+| `python -m speech_density.models --entailment-only` | 可选的[本地语义蕴含复核](meeting.md#可选的本地复核) | 约 355 MB | 约 355 MB |
 
 首次安装需要联网。命令会校验 SHA-256，跳过已经通过校验的文件。默认语义模型保存在 `~/.cache/speech-density/bge-small-zh-v1.5/`。如设置 `SPEECH_DENSITY_MODEL_DIR`，会改用该目录下的 `bge-small-zh-v1.5/` 子目录。无法连接 Hugging Face 时，可先在联网设备上安装，再复制该子目录到运行环境。推理使用本机 CPU，不需要访问远程模型接口。编码器缓存分词器和模型运行时，不在全局缓存转写文本或发言向量。
 

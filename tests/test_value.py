@@ -152,6 +152,11 @@ def test_real_decision_was_not_just_a_restatement(monkeypatch):
     old = build_report(turns)
     assert old["semantic_version"] == 1 and "role_counts" not in old["overall"]["semantic"]
     monkeypatch.setenv("SPEECH_DENSITY_VALUE_MODEL", str(value.DEFAULT))
+    # Older reports omit the new per-link explanation.
+    assert items[1].pop("match_method") == "semantic"
+    assert items[1]["related_ids"] == [0]
+    for item in items:
+        item.pop("related_ids", None)
     assert build_report(turns) == report
 
 

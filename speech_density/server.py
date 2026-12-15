@@ -77,6 +77,7 @@ def status():
     return {
         "ready": models.ready(),
         "semantic": encoder.ready(),
+        "entailment": os.getenv("SPEECH_DENSITY_NLI") == "1" and models.entailment_ready(),
         "method": "custom" if model else "baseline",
     }
 

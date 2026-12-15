@@ -49,6 +49,16 @@ def apply_corrections(rows: list[list[dict]], corrections: list[Correction]) -> 
     promoted = {}
     for item in items:
         index = item["id"]
+        if "related_ids" in item:
+            remaining = [
+                r
+                for r in item["related_ids"]
+                if items[r]["duplicate_of"] is None and items[r]["role"] != "other"
+            ]
+            if remaining:
+                item["related_ids"] = remaining
+            else:
+                item.pop("related_ids")
         edit = edits.get(index)
         if edit is not None:
             role, ref = edit.role, edit.duplicate_of
@@ -74,6 +84,10 @@ def apply_corrections(rows: list[list[dict]], corrections: list[Correction]) -> 
                 ref = origin["duplicate_of"]
             if ref is not None:
                 role = items[ref]["role"]
+        if ref is None:
+            item.pop("match_method", None)
+        elif edit is not None or ref != item["duplicate_of"]:
+            item["match_method"] = "reviewed"
         item.update(
             role=role,
             kind=value.KINDS[role],

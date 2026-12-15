@@ -35,6 +35,16 @@ def _runtime(root: Path):
 
 def encode(texts: list[str]) -> np.ndarray:
     """Return an (n, 512) float32 matrix, one unit vector per utterance."""
+    return _encode(texts, None)
+
+
+def encode_tokens(texts: list[str]) -> tuple[np.ndarray, list[np.ndarray]]:
+    """Reuse each forward pass to compare content within, as well as between, clauses."""
+    tokens = []
+    return _encode(texts, tokens), tokens
+
+
+def _encode(texts, content):
     if isinstance(texts, str) or any(not isinstance(t, str) or not t.strip() for t in texts):
         raise ValueError("语义编码需要非空文本列表")
     vectors = np.empty((len(texts), DIMENSION), dtype=np.float32)
@@ -58,4 +68,19 @@ def encode(texts: list[str]) -> np.ndarray:
         if not np.isfinite(norm) or norm <= 0:
             raise RuntimeError("语义模型输出异常，请检查模型和运行环境")
         vectors[index] = cls / norm
+        if content is not None:
+            # Bound the cost of late interaction on long ASR segments. Ignore
+            # punctuation and special tokens. Copies cannot retain the full batch.
+            keep = [
+                j
+                for j, (word, special) in enumerate(zip(tokens.tokens, tokens.special_tokens_mask))
+                if not special and any(c.isalnum() for c in word)
+            ]
+            if len(keep) > 64:
+                keep = keep[:32] + keep[-32:]
+            words = hidden[0, keep or [0]]
+            norms = np.linalg.norm(words, axis=1, keepdims=True)
+            if not np.isfinite(norms).all() or np.any(norms <= 0):
+                raise RuntimeError("语义模型输出异常，请检查模型和运行环境")
+            content.append(words / norms)
     return vectors
